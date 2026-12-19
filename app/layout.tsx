@@ -17,9 +17,10 @@ export const metadata: Metadata = {
 
 const navLinks = [
   { href: "/zayavky", label: "Заявки" },
+  { href: "/zapchastyny", label: "Запчастини" },
+  { href: "/blog", label: "Блог" },
   { href: "/instrumenty/vin", label: "VIN" },
   { href: "/pomylky", label: "OBD-II" },
-  { href: "/zapchastyny", label: "Запчастини" },
   { href: "/instrumenty/to", label: "ТО" },
   { href: "/dlia-biznesu", label: "Бізнесу" },
 ];
@@ -29,11 +30,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="uk" className={inter.variable}>
       <body className="min-h-screen flex flex-col glow-bg bg-no-repeat">
         <header className="bg-[#0B0B0F]/80 backdrop-blur border-b sticky top-0 z-10">
-          <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-6">
+          <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-5">
             <Link href="/" className="shrink-0 hover:opacity-90 transition">
               <Logo />
             </Link>
-            <nav className="hidden lg:flex items-center gap-6 text-sm text-zinc-400">
+            <nav className="hidden lg:flex items-center gap-5 text-sm text-zinc-400">
               {navLinks.map((n) => (
                 <Link
                   key={n.href}

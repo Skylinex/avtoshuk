@@ -59,11 +59,24 @@ export default async function Page({ params }: P) {
         <p className="text-zinc-400 text-base leading-relaxed">{p.description}</p>
       </header>
 
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-5">
+      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-6">
         {p.sections.map((s, i) => (
-          <section key={i} className="space-y-1.5">
-            {s.heading && <h2 className="text-lg font-bold text-white">{s.heading}</h2>}
-            <p className="text-sm text-zinc-300 leading-relaxed">{s.text}</p>
+          <section key={i} className="space-y-2.5">
+            {s.heading && <h2 className="text-lg sm:text-xl font-bold text-white">{s.heading}</h2>}
+            <p className="text-sm sm:text-[15px] text-zinc-300 leading-relaxed">{s.text}</p>
+            {s.bullets && s.bullets.length > 0 && (
+              <ul className="list-disc pl-5 space-y-1.5 text-sm text-zinc-300 leading-relaxed">
+                {s.bullets.map((b, j) => (
+                  <li key={j}>{b}</li>
+                ))}
+              </ul>
+            )}
+            {s.tip && (
+              <div className="bg-[#C6FF3D]/[0.08] border border-[#C6FF3D]/25 rounded-xl px-4 py-3 text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                <span className="font-semibold text-[#C6FF3D]">Порада: </span>
+                {s.tip}
+              </div>
+            )}
           </section>
         ))}
       </div>
