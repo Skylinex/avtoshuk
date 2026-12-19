@@ -12,6 +12,12 @@ const panel = "bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-5";
 function formatShortDate(iso: string) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diffDays = Math.round((startOfToday - startOfDay) / 86400000);
+  if (diffDays === 0) return "Сьогодні";
+  if (diffDays === 1) return "Вчора";
   return d.toLocaleDateString("uk-UA", { day: "numeric", month: "short" });
 }
 
@@ -342,13 +348,19 @@ export default async function Home() {
                         </span>
                       )}
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full ${
-                          r.status === "open"
-                            ? "bg-emerald-500/15 text-emerald-300"
-                            : "bg-white/10 text-zinc-400"
+                        className={`text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap ${
+                          r.status === "closed"
+                            ? "bg-white/10 text-zinc-400"
+                            : r.offers.length > 0
+                              ? "bg-emerald-500/15 text-emerald-300"
+                              : "bg-sky-500/15 text-sky-300"
                         }`}
                       >
-                        {r.status === "open" ? "Відкрита" : "Закрита"}
+                        {r.status === "closed"
+                          ? "Закрита"
+                          : r.offers.length > 0
+                            ? "Є пропозиції"
+                            : "Очікує пропозицій"}
                       </span>
                     </div>
                   </div>
@@ -360,7 +372,13 @@ export default async function Home() {
                       {r.city} · {formatShortDate(r.createdAt)}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-zinc-400">{r.offers.length} проп.</span>
+                      <span className="text-zinc-400">
+                        {r.offers.length === 0
+                          ? "0 відповідей"
+                          : r.offers.length === 1
+                            ? "1 продавець"
+                            : `${r.offers.length} продавці`}
+                      </span>
                       {best !== null && (
                         <span className="font-bold text-[#C6FF3D] whitespace-nowrap">
                           від {best.toLocaleString("uk-UA")} ₴

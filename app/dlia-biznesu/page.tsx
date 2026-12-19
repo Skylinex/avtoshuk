@@ -21,12 +21,9 @@ export default async function Page() {
         <span className="inline-block text-xs bg-[#C6FF3D]/15 text-[#C6FF3D] rounded-full px-3 py-1 mb-2">
           Для авторозборок, магазинів і СТО
         </span>
-        <h1 className="text-3xl font-bold">
-          {paywall ? (
-            <>Відкрийте <span className="text-[#C6FF3D]">контакти покупців</span> з підпискою</>
-          ) : (
-            <>Усі функції <span className="text-[#C6FF3D]">безкоштовні</span> на час запуску</>
-          )}
+        <h1 className="text-3xl font-bold leading-tight">
+          Отримуйте заявки від покупців, яким потрібні{" "}
+          <span className="text-[#C6FF3D]">саме ваші запчастини</span>
         </h1>
         <p className="text-zinc-400 mt-2 text-sm max-w-2xl">
           {paywall
@@ -47,7 +44,7 @@ export default async function Page() {
           </div>
           <Link
             href="/auth?mode=register&role=supplier"
-            className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-5 py-2.5 rounded-xl whitespace-nowrap transition"
+            className="inline-flex items-center min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-5 py-2.5 rounded-xl whitespace-nowrap transition"
           >
             Створити кабінет постачальника →
           </Link>
@@ -68,6 +65,39 @@ export default async function Page() {
           <p className="text-xs text-zinc-400">Залишаєш ціну в коментарях або пишеш покупцю напряму — 0% комісії з продажу.</p>
         </div>
       </div>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-white">Як це працює для продавців</h2>
+        <div className="grid gap-3 md:grid-cols-2">
+          {[
+            [
+              "Як я отримую заявки?",
+              "Усі нові запити водіїв зʼявляються в реальному часі на дошці заявок і в кабінеті постачальника. Можна фільтрувати за маркою авто, містом і статусом.",
+            ],
+            [
+              "Як відповідати на заявки?",
+              "Відкрийте заявку й залиште пропозицію через форму — вкажіть ціну, стан деталі, гарантію, доставку або скористайтеся швидкими шаблонами відповіді.",
+            ],
+            [
+              "Чи можна працювати з телефону?",
+              "Так. Кабінет постачальника й дошка заявок повністю адаптовані під смартфони — відповідати клієнтам можна прямо зі складу чи розборки.",
+            ],
+            [
+              "Чи є плата за користування?",
+              "На етапі запуску платформи всі функції безкоштовні: 0 ₴ абонплати та 0% комісії з продажів.",
+            ],
+            [
+              "Як покупець звʼязується зі мною?",
+              "Покупець бачить ваші контакти та умови у пропозиції під заявкою й може написати або зателефонувати вам напряму.",
+            ],
+          ].map(([q, a]) => (
+            <div key={q} className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 space-y-1">
+              <div className="text-sm font-semibold text-white">{q}</div>
+              <p className="text-xs text-zinc-400 leading-relaxed">{a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Залишити заявку партнера / отримати сповіщення</h2>
