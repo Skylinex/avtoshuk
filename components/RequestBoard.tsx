@@ -185,17 +185,37 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
                       {r.city}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full font-medium ${
-                        r.status === "open"
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-zinc-500/20 text-zinc-400"
+                      className={`px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
+                        r.status === "closed"
+                          ? "bg-zinc-500/20 text-zinc-400"
+                          : r.offers.length > 0
+                            ? "bg-emerald-500/15 text-emerald-300"
+                            : "bg-sky-500/15 text-sky-300"
                       }`}
                     >
-                      {r.status === "open" ? "Відкрита" : "Закрита"}
+                      {r.status === "closed"
+                        ? "Закрита"
+                        : r.offers.length > 0
+                          ? "Є пропозиції"
+                          : "Очікує пропозицій"}
                     </span>
                     {bLabel && (
                       <span className="px-2 py-0.5 rounded-full bg-white/10 text-zinc-200 font-medium">
                         {bLabel}
+                      </span>
+                    )}
+                    {r.conditionPref && r.conditionPref !== "any" && (
+                      <span className="px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300">
+                        {r.conditionPref === "new"
+                          ? "Тільки нова"
+                          : r.conditionPref === "used"
+                            ? "Б/у оригінал"
+                            : "Відновлена"}
+                      </span>
+                    )}
+                    {r.deliveryPref && (
+                      <span className="px-2 py-0.5 rounded-full bg-white/[0.04] text-zinc-400">
+                        {r.deliveryPref}
                       </span>
                     )}
                     <span className="text-zinc-500">{timeAgo(r.createdAt)}</span>

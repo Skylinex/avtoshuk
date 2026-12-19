@@ -102,6 +102,10 @@ export default async function Page({ params }: P) {
         </div>
 
         <ContactGate contact={visibleContact} unlocked={isPro} freeMode={!paywall} />
+
+        <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl px-3.5 py-2.5 text-xs text-amber-200 leading-relaxed">
+          <strong>Перед оплатою перевірте сумісність:</strong> звірте каталожний номер або VIN, попросіть реальні фото деталі й уточніть умови повернення та огляду на пошті.
+        </div>
       </div>
 
       <section className="space-y-3">
@@ -115,6 +119,41 @@ export default async function Page({ params }: P) {
             </span>
           )}
         </div>
+
+        {sortedOffers.length >= 2 && (
+          <div className="bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs min-w-[560px]">
+                <thead className="bg-white/[0.04] text-zinc-400 border-b border-white/10">
+                  <tr>
+                    <th className="py-2.5 px-3 font-medium">Продавець</th>
+                    <th className="py-2.5 px-3 font-medium">Ціна</th>
+                    <th className="py-2.5 px-3 font-medium">Стан</th>
+                    <th className="py-2.5 px-3 font-medium">Наявність</th>
+                    <th className="py-2.5 px-3 font-medium">Гарантія</th>
+                    <th className="py-2.5 px-3 font-medium">Доставка</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06]">
+                  {sortedOffers.map((o, idx) => (
+                    <tr key={`cmp-${o.id}`} className={idx === 0 ? "bg-[#C6FF3D]/[0.06]" : ""}>
+                      <td className="py-2.5 px-3 font-semibold text-white whitespace-nowrap">{o.supplierName}</td>
+                      <td className="py-2.5 px-3 font-bold text-[#C6FF3D] whitespace-nowrap">
+                        {o.price.toLocaleString("uk-UA")} ₴
+                      </td>
+                      <td className="py-2.5 px-3 text-zinc-300 whitespace-nowrap">
+                        {o.condition === "used" ? "Б/у" : "Нова"}
+                      </td>
+                      <td className="py-2.5 px-3 text-zinc-300 whitespace-nowrap">{o.availability}</td>
+                      <td className="py-2.5 px-3 text-zinc-300 whitespace-nowrap">{o.warranty || "—"}</td>
+                      <td className="py-2.5 px-3 text-zinc-300 whitespace-nowrap">{o.delivery || "Нова пошта"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {sortedOffers.length > 0 ? (
           <div className="space-y-3">

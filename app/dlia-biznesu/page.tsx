@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { hasActiveSubscription, isPaywallEnabled } from "@/lib/subscription";
+import { listRequests } from "@/lib/requests-store";
 import LeadForm from "@/components/LeadForm";
 import SubscriptionBox from "@/components/SubscriptionBox";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default async function Page() {
   const paywall = isPaywallEnabled();
   const isPro = !paywall || (await hasActiveSubscription());
+  const previewRequests = (await listRequests()).slice(0, 3);
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -98,6 +100,42 @@ export default async function Page() {
           ))}
         </div>
       </section>
+
+      {previewRequests.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-white">Приклади заявок у стрічці</h2>
+            <Link href="/zayavky" className="text-xs text-[#C6FF3D] hover:underline">
+              Усі заявки →
+            </Link>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {previewRequests.map((r) => (
+              <Link
+                key={r.id}
+                href={`/zayavky/${r.id}`}
+                className="bg-white/[0.03] border border-white/10 hover:border-[#C6FF3D]/50 rounded-2xl p-4 flex flex-col gap-2 transition min-w-0"
+              >
+                <div className="flex items-center justify-between gap-2 text-[10px]">
+                  <span className="px-2 py-0.5 rounded-full bg-[#C6FF3D]/15 text-[#C6FF3D]">
+                    {r.city}
+                  </span>
+                  {r.isDemo && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">
+                      Приклад
+                    </span>
+                  )}
+                </div>
+                <div className="text-sm font-semibold text-white line-clamp-2">{r.part}</div>
+                <div className="text-xs text-zinc-400 truncate">{r.car}</div>
+                <div className="text-[11px] text-zinc-500 mt-auto pt-1 border-t border-white/[0.06]">
+                  {r.offers.length} проп. · Відповісти →
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Залишити заявку партнера / отримати сповіщення</h2>
