@@ -81,6 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="font-semibold text-white mb-2">Інструменти</div>
               <ul className="space-y-1">
                 <li><Link className="hover:text-white" href="/zapyt">Заявка на запчастину</Link></li>
+                <li><Link className="hover:text-white" href="/blog">Блог і лайфхаки</Link></li>
                 <li><Link className="hover:text-white" href="/instrumenty/vin">Безкоштовний VIN-декодер</Link></li>
                 <li><Link className="hover:text-white" href="/pomylky">Коди помилок OBD-II</Link></li>
                 <li><Link className="hover:text-white" href="/instrumenty/to">Калькулятор ТО</Link></li>
