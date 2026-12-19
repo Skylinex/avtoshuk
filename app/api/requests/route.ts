@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createRequest, listRequests } from "@/lib/requests-store";
-import { hasActiveSubscription, maskContact } from "@/lib/subscription";
+import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import { checkRateLimit, sanitizeVin, verifySameOrigin } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
@@ -9,14 +9,15 @@ export async function GET(req: Request) {
   const limitErr = checkRateLimit(req, "requests-get", 60, 60_000);
   if (limitErr) return limitErr;
 
-  const isPro = await hasActiveSubscription();
+  const paywall = isPaywallEnabled();
+  const isPro = !paywall || (await hasActiveSubscription());
   const raw = await listRequests();
   const requests = raw.map((r) => ({
     ...r,
     contact: isPro ? r.contact : maskContact(r.contact),
     contactLocked: !isPro,
   }));
-  return NextResponse.json({ ok: true, isPro, requests });
+  return NextResponse.json({ ok: true, freeMode: !paywall, isPro, requests });
 }
 
 export async function POST(req: Request) {

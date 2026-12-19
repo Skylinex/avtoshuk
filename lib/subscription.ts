@@ -3,6 +3,14 @@ import { cookies } from "next/headers";
 
 export const PRO_COOKIE_NAME = "avtoshuk_pro";
 
+/**
+ * Paywall is disabled during launch so buyers & suppliers connect for free.
+ * Set PRO_GATE_ENABLED=true in environment variables to re-enable subscription gating.
+ */
+export function isPaywallEnabled(): boolean {
+  return process.env.PRO_GATE_ENABLED === "true";
+}
+
 function getSecret(): string | null {
   const s = process.env.SUBSCRIPTION_SECRET;
   if (s && s.length >= 16) return s;

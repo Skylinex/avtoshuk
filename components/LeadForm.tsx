@@ -163,7 +163,7 @@ export default function LeadForm({
             required
             value={contact}
             onChange={(e) => setContact(e.target.value)}
-            placeholder="Телефон або @telegram (приховано)"
+            placeholder="Телефон або @telegram для пропозицій"
             className={field}
           />
           <button
@@ -225,8 +225,8 @@ export default function LeadForm({
       {!compact && (
         <p className="text-[11px] text-zinc-500">
           {kind === "partner"
-            ? "Після оплати підписки відкриваються телефони й Telegram покупців."
-            : "Контакт прихований на сайті — його бачать лише продавці з активною підпискою."}
+            ? "Зараз усі заявки та контакти покупців відкриті безкоштовно для перших партнерів."
+            : "Заявка одразу потрапить на дашборд — продавці зможуть відповісти ціною або написати напряму."}
         </p>
       )}
     </form>

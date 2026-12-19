@@ -11,6 +11,21 @@ export const cities: City[] = [
   { slug: "dnipro", name: "Дніпро", in: "у Дніпрі", riaSlug: "city-dnepropetrovsk" },
   { slug: "odesa", name: "Одеса", in: "в Одесі", riaSlug: "city-odessa" },
   { slug: "kharkiv", name: "Харків", in: "у Харкові", riaSlug: "city-kharkov" },
+  { slug: "zaporizhzhia", name: "Запоріжжя", in: "у Запоріжжі", riaSlug: "city-zaporozhe" },
+  { slug: "vinnytsia", name: "Вінниця", in: "у Вінниці", riaSlug: "city-vinnica" },
+  { slug: "poltava", name: "Полтава", in: "у Полтаві", riaSlug: "city-poltava" },
+  { slug: "chernihiv", name: "Чернігів", in: "у Чернігові", riaSlug: "city-chernigov" },
+  { slug: "cherkasy", name: "Черкаси", in: "у Черкасах", riaSlug: "city-cherkassy" },
+  { slug: "zhytomyr", name: "Житомир", in: "у Житомирі", riaSlug: "city-zhitomir" },
+  { slug: "sumy", name: "Суми", in: "у Сумах", riaSlug: "city-sumy" },
+  { slug: "khmelnytskyi", name: "Хмельницький", in: "у Хмельницькому", riaSlug: "city-hmelnickij" },
+  { slug: "rivne", name: "Рівне", in: "у Рівному", riaSlug: "city-rovno" },
+  { slug: "ivano-frankivsk", name: "Івано-Франківськ", in: "в Івано-Франківську", riaSlug: "city-ivano-frankovsk" },
+  { slug: "ternopil", name: "Тернопіль", in: "у Тернополі", riaSlug: "city-ternopol" },
+  { slug: "lutsk", name: "Луцьк", in: "у Луцьку", riaSlug: "city-luck" },
+  { slug: "uzhhorod", name: "Ужгород", in: "в Ужгороді", riaSlug: "city-uzhgorod" },
+  { slug: "mykolaiv", name: "Миколаїв", in: "у Миколаєві", riaSlug: "city-nikolaev" },
+  { slug: "chernivtsi", name: "Чернівці", in: "у Чернівцях", riaSlug: "city-chernovcy" },
 ];
 
 export type Brand = { slug: string; name: string; models: { slug: string; name: string; years: string }[] };

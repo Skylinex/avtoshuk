@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isDbConfigured, listRequests } from "@/lib/requests-store";
-import { hasActiveSubscription, maskContact } from "@/lib/subscription";
+import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import RequestBoard from "@/components/RequestBoard";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const isPro = await hasActiveSubscription();
+  const isPro = !isPaywallEnabled() || (await hasActiveSubscription());
   const raw = await listRequests();
   const requests = raw.map((r) => ({ ...r, contact: isPro ? r.contact : maskContact(r.contact) }));
   const hasDb = isDbConfigured();

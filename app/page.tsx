@@ -29,7 +29,7 @@ export default async function Home() {
           </h1>
 
           <p className="text-zinc-400 text-sm sm:text-base max-w-xl leading-relaxed">
-            Вкажи авто та деталь — розборки й магазини пропонують ціну прямо в коментарях. Твій контакт прихований і відкривається лише бізнесам із підпискою.
+            Вкажи авто та деталь — розборки й магазини пропонують ціну прямо в коментарях. Зараз усі функції та контакти відкриті безкоштовно.
           </p>
 
           <div className="grid grid-cols-3 gap-2.5 max-w-md pt-1">
@@ -213,13 +213,13 @@ export default async function Home() {
       <section className="bg-[#C6FF3D] text-black rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="font-extrabold text-base">Для магазинів, розборок і СТО:</span>{" "}
-          <span className="text-sm opacity-80">відкривайте контакти покупців із підпискою Pro (від 500 ₴/міс).</span>
+          <span className="text-sm opacity-80">на час запуску всі заявки й контакти покупців повністю безкоштовні.</span>
         </div>
         <Link
-          href="/dlia-biznesu"
+          href="/auth?mode=register&role=supplier"
           className="bg-black text-white hover:bg-zinc-900 text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition"
         >
-          Оформити підписку →
+          Створити кабінет постачальника →
         </Link>
       </section>
     </div>

@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 export default function ContactGate({
   contact,
   unlocked,
+  freeMode = false,
 }: {
   contact: string;
   unlocked: boolean;
+  freeMode?: boolean;
 }) {
   const router = useRouter();
   const [showCode, setShowCode] = useState(false);
@@ -51,14 +53,18 @@ export default function ContactGate({
     return (
       <div className="bg-[#C6FF3D]/10 border border-[#C6FF3D]/40 rounded-2xl p-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[#C6FF3D] font-medium">✓ Контакт відкрито (підписка активна)</span>
-          <button
-            type="button"
-            onClick={logout}
-            className="text-[11px] text-zinc-400 underline hover:text-white"
-          >
-            Вийти
-          </button>
+          <span className="text-xs text-[#C6FF3D] font-medium">
+            {freeMode ? "✓ Контакт покупця (безкоштовно)" : "✓ Контакт відкрито (підписка активна)"}
+          </span>
+          {!freeMode && (
+            <button
+              type="button"
+              onClick={logout}
+              className="text-[11px] text-zinc-400 underline hover:text-white"
+            >
+              Вийти
+            </button>
+          )}
         </div>
         <a
           href={href}

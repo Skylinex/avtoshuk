@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRequestById } from "@/lib/requests-store";
 import { getCurrentUser } from "@/lib/auth";
-import { hasActiveSubscription, maskContact } from "@/lib/subscription";
+import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import OfferForm from "@/components/OfferForm";
 import ContactGate from "@/components/ContactGate";
 
@@ -26,8 +26,13 @@ export default async function Page({ params }: P) {
   const r = await getRequestById(id);
   if (!r) notFound();
 
+  const paywall = isPaywallEnabled();
   const user = await getCurrentUser();
-  const isPro = Boolean(user?.isPro) || (await hasActiveSubscription()) || (Boolean(user) && user?.id === r.ownerId);
+  const isPro =
+    !paywall ||
+    Boolean(user?.isPro) ||
+    (await hasActiveSubscription()) ||
+    (Boolean(user) && user?.id === r.ownerId);
   const visibleContact = isPro ? r.contact : maskContact(r.contact);
   const sortedOffers = [...r.offers].sort((a, b) => a.price - b.price);
   const bestPrice = sortedOffers.length ? sortedOffers[0].price : null;
@@ -63,7 +68,7 @@ export default async function Page({ params }: P) {
           <div className="font-mono mt-0.5">{r.vin || "Не вказано"}</div>
         </div>
 
-        <ContactGate contact={visibleContact} unlocked={isPro} />
+        <ContactGate contact={visibleContact} unlocked={isPro} freeMode={!paywall} />
       </div>
 
       <section className="space-y-3">

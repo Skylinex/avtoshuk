@@ -1,89 +1,76 @@
 import type { Metadata } from "next";
-import { hasActiveSubscription } from "@/lib/subscription";
+import Link from "next/link";
+import { hasActiveSubscription, isPaywallEnabled } from "@/lib/subscription";
 import LeadForm from "@/components/LeadForm";
 import SubscriptionBox from "@/components/SubscriptionBox";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Для бізнесу: відкрийте контакти покупців запчастин",
-  description: "Купіть підписку, щоб бачити телефони й Telegram покупців на дашборді заявок Автошук.",
+  title: "Для бізнесу: отримуйте заявки на запчастини безкоштовно",
+  description: "Підключіть авторозборку, магазин запчастин або СТО до заявок від водіїв по всій Україні. На старті — повністю безкоштовно.",
 };
 
-const plans = [
-  {
-    name: "Тест-драйв",
-    price: "0 ₴",
-    note: "залишати ціни в коментарях",
-    items: [
-      "Перегляд усіх заявок на дашборді",
-      "Можна публікувати свої ціни в коментарях",
-      "Контакти покупців приховані",
-    ],
-  },
-  {
-    name: "Базовий",
-    price: "500 ₴ / міс",
-    note: "повний доступ до контактів",
-    items: [
-      "Відкриті телефони й Telegram покупців",
-      "Код доступу одразу після оплати",
-      "Без комісії з продажів",
-    ],
-    highlight: true,
-  },
-  {
-    name: "Профі",
-    price: "1 200 ₴ / міс",
-    note: "пріоритет + Telegram-сповіщення",
-    items: [
-      "Усе з тарифу «Базовий»",
-      "Миттєві сповіщення про нові заявки в Telegram",
-      "Виділена картка партнера на сайті",
-    ],
-  },
-];
-
 export default async function Page() {
-  const isPro = await hasActiveSubscription();
+  const paywall = isPaywallEnabled();
+  const isPro = !paywall || (await hasActiveSubscription());
+
   return (
-    <div className="max-w-4xl space-y-8">
+    <div className="max-w-4xl space-y-6">
       <div>
-        <span className="inline-block text-xs bg-[#C6FF3D]/15 text-[#C6FF3D] rounded-full px-3 py-1 mb-3">
+        <span className="inline-block text-xs bg-[#C6FF3D]/15 text-[#C6FF3D] rounded-full px-3 py-1 mb-2">
           Для авторозборок, магазинів і СТО
         </span>
-        <h1 className="text-3xl md:text-4xl font-bold">
-          Відкрийте <span className="text-[#C6FF3D]">контакти покупців</span> з підпискою
+        <h1 className="text-3xl font-bold">
+          {paywall ? (
+            <>Відкрийте <span className="text-[#C6FF3D]">контакти покупців</span> з підпискою</>
+          ) : (
+            <>Усі функції <span className="text-[#C6FF3D]">безкоштовні</span> на час запуску</>
+          )}
         </h1>
-        <p className="text-zinc-400 mt-2 max-w-2xl">
-          Усі заявки на дашборді видно безкоштовно, але телефони й Telegram водіїв приховані — вони відкриваються лише бізнесам із активною підпискою.
+        <p className="text-zinc-400 mt-2 text-sm max-w-2xl">
+          {paywall
+            ? "Усі заявки на дашборді видно безкоштовно, але телефони й Telegram водіїв відкриваються лише бізнесам із активною підпискою."
+            : "Ми нова платформа, тому зараз відкриваємо всі заявки, пропозиції в коментарях та контакти покупців безкоштовно — реєструйтеся й тестуйте без оплати."}
         </p>
       </div>
 
-      <SubscriptionBox active={isPro} />
-
-      <div className="grid gap-4 md:grid-cols-3">
-        {plans.map((p) => (
-          <div
-            key={p.name}
-            className={`rounded-3xl p-6 border ${
-              p.highlight ? "bg-[#C6FF3D]/10 border-[#C6FF3D]/60" : "bg-white/[0.04]"
-            }`}
-          >
-            <div className="font-semibold text-lg">{p.name}</div>
-            <div className="text-[#C6FF3D] font-extrabold text-2xl mt-2">{p.price}</div>
-            <div className="text-xs text-zinc-400 mb-4">{p.note}</div>
-            <ul className="space-y-2 text-sm text-zinc-300">
-              {p.items.map((i) => (
-                <li key={i}>✓ {i}</li>
-              ))}
-            </ul>
+      {paywall ? (
+        <SubscriptionBox active={isPro} />
+      ) : (
+        <div className="bg-[#C6FF3D]/10 border border-[#C6FF3D]/40 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="font-bold text-[#C6FF3D]">✓ Ранній доступ — 0 ₴ / міс</div>
+            <p className="text-xs text-zinc-300">
+              Перегляд усіх заявок, необмежені коментарі з цінами та відкриті контакти водіїв.
+            </p>
           </div>
-        ))}
+          <Link
+            href="/auth?mode=register&role=supplier"
+            className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-5 py-2.5 rounded-xl whitespace-nowrap transition"
+          >
+            Створити кабінет постачальника →
+          </Link>
+        </div>
+      )}
+
+      <div className="grid gap-3 md:grid-cols-3 text-sm">
+        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 space-y-1">
+          <div className="font-semibold text-white">1. Реєстрація за 30 сек</div>
+          <p className="text-xs text-zinc-400">Обираєш роль «Постачальник», вказуєш місто й контакти магазину чи розборки.</p>
+        </div>
+        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 space-y-1">
+          <div className="font-semibold text-white">2. Прямі заявки водіїв</div>
+          <p className="text-xs text-zinc-400">Відкриваєш стрічку заявок у своєму місті або по всій Україні (20 обласних центрів).</p>
+        </div>
+        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 space-y-1">
+          <div className="font-semibold text-white">3. Ціни без комісії</div>
+          <p className="text-xs text-zinc-400">Залишаєш ціну в коментарях або пишеш покупцю напряму — 0% комісії з продажу.</p>
+        </div>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Оформити підписку / отримати код доступу</h2>
+        <h2 className="text-lg font-semibold">Залишити заявку партнера / отримати сповіщення</h2>
         <LeadForm kind="partner" />
       </section>
     </div>

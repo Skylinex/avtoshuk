@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { hasActiveSubscription, maskContact } from "@/lib/subscription";
+import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import { listOffersBySupplier, listRequests } from "@/lib/requests-store";
 import { LogoutButton } from "@/components/AccountActions";
 import SubscriptionBox from "@/components/SubscriptionBox";
@@ -18,8 +18,9 @@ export default async function Page() {
   if (!user) redirect("/auth?role=supplier");
   if (user.role === "buyer") redirect("/cabinet");
 
+  const paywall = isPaywallEnabled();
   const hasCookiePro = await hasActiveSubscription();
-  const isPro = user.isPro || hasCookiePro;
+  const isPro = !paywall || user.isPro || hasCookiePro;
   const allRequests = await listRequests();
   const openRequests = allRequests.filter((r) => r.status === "open");
   const myOffers = await listOffersBySupplier(user.id);
@@ -35,7 +36,11 @@ export default async function Page() {
           <p className="text-sm text-zinc-400 mt-1">
             {user.email} · {user.city} ·{" "}
             <span className={isPro ? "text-[#C6FF3D]" : "text-amber-300"}>
-              {isPro ? "Підписка Pro активна" : "Безкоштовний тариф (контакти приховані)"}
+              {!paywall
+                ? "Усі контакти відкриті безкоштовно"
+                : isPro
+                ? "Підписка Pro активна"
+                : "Безкоштовний тариф (контакти приховані)"}
             </span>
           </p>
         </div>
@@ -50,7 +55,13 @@ export default async function Page() {
         </div>
       </div>
 
-      <SubscriptionBox active={isPro} />
+      {paywall ? (
+        <SubscriptionBox active={isPro} />
+      ) : (
+        <div className="bg-[#C6FF3D]/10 border border-[#C6FF3D]/35 rounded-2xl px-4 py-3 text-sm text-[#C6FF3D]">
+          ✓ На час запуску всі функції та контакти покупців повністю безкоштовні для постачальників.
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="bg-white/[0.04] border rounded-2xl p-4">
