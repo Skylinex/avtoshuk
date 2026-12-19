@@ -10,12 +10,15 @@
     background: #0b0b0f;
     color: #f4f4f5;
     font-family: var(--font-inter), system-ui, sans-serif;
+    overflow-x: hidden;
   }
   input, select, textarea { color: #f4f4f5; }
   select option { background: #15151b; }
   ::placeholder { color: #71717a; }
 }
 
-.glow {
-  background: radial-gradient(60% 50% at 70% 0%, rgba(198, 255, 61, 0.14), transparent 70%);
+.glow-bg {
+  background:
+    radial-gradient(50% 420px at 75% 0%, rgba(198, 255, 61, 0.14), transparent 70%),
+    radial-gradient(40% 340px at 15% 10%, rgba(198, 255, 61, 0.06), transparent 75%);
 }
