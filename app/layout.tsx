@@ -40,12 +40,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </Link>
               ))}
             </nav>
-            <Link
-              href="/zapyt"
-              className="ml-auto bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-xl whitespace-nowrap"
-            >
-              Залишити заявку
-            </Link>
+            <div className="ml-auto flex items-center gap-2 sm:gap-3">
+              <Link
+                href="/auth"
+                className="text-sm text-zinc-300 hover:text-white border border-white/15 px-3 sm:px-4 py-2 rounded-xl whitespace-nowrap transition"
+              >
+                Кабінет
+              </Link>
+              <Link
+                href="/zapyt"
+                className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-xl whitespace-nowrap"
+              >
+                Залишити заявку
+              </Link>
+            </div>
           </div>
           <nav className="md:hidden border-t border-white/5 overflow-x-auto">
             <div className="flex gap-4 px-4 py-2 text-xs text-zinc-400 whitespace-nowrap">

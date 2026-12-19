@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createRequest } from "@/lib/requests-store";
+import { getCurrentUser } from "@/lib/auth";
 import {
   checkRateLimit,
   escapeHtml,
@@ -49,7 +50,8 @@ export async function POST(req: Request) {
 
     let requestId: string | null = null;
     if (kind === "part") {
-      const created = await createRequest({ car, vin, part, city, contact });
+      const user = await getCurrentUser();
+      const created = await createRequest({ car, vin, part, city, contact, ownerId: user?.id ?? null });
       requestId = created.id;
     }
 

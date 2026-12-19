@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRequestById } from "@/lib/requests-store";
+import { getCurrentUser } from "@/lib/auth";
 import { hasActiveSubscription, maskContact } from "@/lib/subscription";
 import OfferForm from "@/components/OfferForm";
 import ContactGate from "@/components/ContactGate";
@@ -25,7 +26,8 @@ export default async function Page({ params }: P) {
   const r = await getRequestById(id);
   if (!r) notFound();
 
-  const isPro = await hasActiveSubscription();
+  const user = await getCurrentUser();
+  const isPro = Boolean(user?.isPro) || (await hasActiveSubscription()) || (Boolean(user) && user?.id === r.ownerId);
   const visibleContact = isPro ? r.contact : maskContact(r.contact);
   const sortedOffers = [...r.offers].sort((a, b) => a.price - b.price);
   const bestPrice = sortedOffers.length ? sortedOffers[0].price : null;

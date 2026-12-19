@@ -1,7 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
-import { Pool } from "pg";
+import { ensureDbSchema, getPool, isDbConfigured as isDbConfiguredShared } from "@/lib/db";
 
 export type OfferCondition = "new" | "used";
 
@@ -14,6 +14,7 @@ export type PartOffer = {
   availability: string;
   comment: string;
   contact: string;
+  supplierId?: string | null;
   createdAt: string;
 };
 
@@ -26,12 +27,19 @@ export type PartRequest = {
   contact: string;
   status: "open" | "closed";
   isDemo?: boolean;
+  ownerId?: string | null;
   createdAt: string;
   offers: PartOffer[];
 };
 
-const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
-export const isDbConfigured = () => Boolean(DB_URL);
+export type SupplierOfferView = PartOffer & {
+  requestPart: string;
+  requestCar: string;
+  requestCity: string;
+  requestStatus: "open" | "closed";
+};
+
+export const isDbConfigured = isDbConfiguredShared;
 
 const FALLBACK_FILE = path.join(
   process.env.VERCEL ? "/tmp" : path.join(process.cwd(), "data"),
@@ -48,6 +56,7 @@ const SEED_REQUESTS: PartRequest[] = [
     contact: "@demo_driver_kyiv",
     status: "open",
     isDemo: true,
+    ownerId: null,
     createdAt: new Date(Date.now() - 1000 * 60 * 35).toISOString(),
     offers: [
       {
@@ -59,6 +68,7 @@ const SEED_REQUESTS: PartRequest[] = [
         availability: "В наявності",
         comment: "TRW або Bosch, відправимо сьогодні Новою поштою або самовивіз.",
         contact: "@autoparts_demo",
+        supplierId: null,
         createdAt: new Date(Date.now() - 1000 * 60 * 24).toISOString(),
       },
       {
@@ -70,6 +80,7 @@ const SEED_REQUESTS: PartRequest[] = [
         availability: "1–2 дні",
         comment: "Ferodo Premiere + диски Zimmermann. Перевіримо по VIN перед відправкою.",
         contact: "+380 67 000 00 12",
+        supplierId: null,
         createdAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
       },
     ],
@@ -83,6 +94,7 @@ const SEED_REQUESTS: PartRequest[] = [
     contact: "+380 50 000 00 21",
     status: "open",
     isDemo: true,
+    ownerId: null,
     createdAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
     offers: [
       {
@@ -94,6 +106,7 @@ const SEED_REQUESTS: PartRequest[] = [
         availability: "В наявності",
         comment: "Оригінал Valeo з Європи, кріплення цілі, скло без тріщин. Фото скину в Telegram.",
         contact: "@vag_lviv_demo",
+        supplierId: null,
         createdAt: new Date(Date.now() - 1000 * 60 * 80).toISOString(),
       },
     ],
@@ -107,70 +120,36 @@ const SEED_REQUESTS: PartRequest[] = [
     contact: "@demo_megane",
     status: "open",
     isDemo: true,
+    ownerId: null,
     createdAt: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
     offers: [],
   },
 ];
 
-let pool: Pool | null = null;
-let schemaReady = false;
+let seededCheckDone = false;
 
-function getPool() {
-  if (!pool) {
-    pool = new Pool({
-      connectionString: DB_URL,
-      ssl: DB_URL.includes("localhost") || DB_URL.includes("127.0.0.1") ? undefined : { rejectUnauthorized: false },
-      max: 5,
-    });
-  }
-  return pool;
-}
-
-async function ensureSchema() {
-  if (schemaReady) return;
+async function ensureSeeded() {
+  await ensureDbSchema();
+  if (seededCheckDone) return;
   const p = getPool();
-  await p.query(`
-    CREATE TABLE IF NOT EXISTS part_requests (
-      id TEXT PRIMARY KEY,
-      car TEXT NOT NULL,
-      vin TEXT NOT NULL DEFAULT '',
-      part TEXT NOT NULL,
-      city TEXT NOT NULL,
-      contact TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'open',
-      is_demo BOOLEAN NOT NULL DEFAULT FALSE,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-    CREATE TABLE IF NOT EXISTS part_offers (
-      id TEXT PRIMARY KEY,
-      request_id TEXT NOT NULL REFERENCES part_requests(id) ON DELETE CASCADE,
-      supplier_name TEXT NOT NULL,
-      price INTEGER NOT NULL,
-      condition TEXT NOT NULL DEFAULT 'new',
-      availability TEXT NOT NULL DEFAULT 'В наявності',
-      comment TEXT NOT NULL DEFAULT '',
-      contact TEXT NOT NULL,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
   const countRes = await p.query("SELECT COUNT(*)::int AS cnt FROM part_requests");
   if (countRes.rows[0]?.cnt === 0) {
     for (const r of SEED_REQUESTS) {
       await p.query(
-        `INSERT INTO part_requests (id, car, vin, part, city, contact, status, is_demo, created_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (id) DO NOTHING`,
-        [r.id, r.car, r.vin, r.part, r.city, r.contact, r.status, Boolean(r.isDemo), r.createdAt]
+        `INSERT INTO part_requests (id, car, vin, part, city, contact, status, is_demo, owner_id, created_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
+        [r.id, r.car, r.vin, r.part, r.city, r.contact, r.status, Boolean(r.isDemo), null, r.createdAt]
       );
       for (const o of r.offers) {
         await p.query(
-          `INSERT INTO part_offers (id, request_id, supplier_name, price, condition, availability, comment, contact, created_at)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (id) DO NOTHING`,
-          [o.id, o.requestId, o.supplierName, o.price, o.condition, o.availability, o.comment, o.contact, o.createdAt]
+          `INSERT INTO part_offers (id, request_id, supplier_name, price, condition, availability, comment, contact, supplier_id, created_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
+          [o.id, o.requestId, o.supplierName, o.price, o.condition, o.availability, o.comment, o.contact, null, o.createdAt]
         );
       }
     }
   }
-  schemaReady = true;
+  seededCheckDone = true;
 }
 
 const memoryStore: { data: PartRequest[] | null } = { data: null };
@@ -196,7 +175,7 @@ async function writeFallback(list: PartRequest[]) {
     await fs.mkdir(path.dirname(FALLBACK_FILE), { recursive: true });
     await fs.writeFile(FALLBACK_FILE, JSON.stringify(list, null, 2), "utf8");
   } catch {
-    // ignore read-only FS errors; in-memory copy still works
+    // ignore read-only FS errors
   }
 }
 
@@ -204,13 +183,13 @@ const makeId = (prefix: string) => `${prefix}-${crypto.randomBytes(4).toString("
 
 export async function listRequests(): Promise<PartRequest[]> {
   if (isDbConfigured()) {
-    await ensureSchema();
+    await ensureSeeded();
     const p = getPool();
     const reqs = await p.query(
-      "SELECT id, car, vin, part, city, contact, status, is_demo, created_at FROM part_requests ORDER BY created_at DESC LIMIT 100"
+      "SELECT id, car, vin, part, city, contact, status, is_demo, owner_id, created_at FROM part_requests ORDER BY created_at DESC LIMIT 100"
     );
     const offs = await p.query(
-      "SELECT id, request_id, supplier_name, price, condition, availability, comment, contact, created_at FROM part_offers ORDER BY price ASC, created_at ASC"
+      "SELECT id, request_id, supplier_name, price, condition, availability, comment, contact, supplier_id, created_at FROM part_offers ORDER BY price ASC, created_at ASC"
     );
     const byReq = new Map<string, PartOffer[]>();
     for (const o of offs.rows) {
@@ -224,6 +203,7 @@ export async function listRequests(): Promise<PartRequest[]> {
         availability: o.availability,
         comment: o.comment,
         contact: o.contact,
+        supplierId: o.supplier_id ?? null,
         createdAt: new Date(o.created_at).toISOString(),
       });
       byReq.set(o.request_id, list);
@@ -237,6 +217,7 @@ export async function listRequests(): Promise<PartRequest[]> {
       contact: r.contact,
       status: r.status === "closed" ? "closed" : "open",
       isDemo: Boolean(r.is_demo),
+      ownerId: r.owner_id ?? null,
       createdAt: new Date(r.created_at).toISOString(),
       offers: byReq.get(r.id) ?? [],
     }));
@@ -251,12 +232,37 @@ export async function getRequestById(id: string): Promise<PartRequest | null> {
   return list.find((r) => r.id === id) ?? null;
 }
 
+export async function listRequestsByOwner(ownerId: string): Promise<PartRequest[]> {
+  const list = await listRequests();
+  return list.filter((r) => r.ownerId === ownerId);
+}
+
+export async function listOffersBySupplier(supplierId: string): Promise<SupplierOfferView[]> {
+  const list = await listRequests();
+  const out: SupplierOfferView[] = [];
+  for (const r of list) {
+    for (const o of r.offers) {
+      if (o.supplierId === supplierId) {
+        out.push({
+          ...o,
+          requestPart: r.part,
+          requestCar: r.car,
+          requestCity: r.city,
+          requestStatus: r.status,
+        });
+      }
+    }
+  }
+  return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export async function createRequest(input: {
   car: string;
   vin?: string;
   part: string;
   city: string;
   contact: string;
+  ownerId?: string | null;
 }): Promise<PartRequest> {
   const item: PartRequest = {
     id: makeId("req"),
@@ -267,24 +273,62 @@ export async function createRequest(input: {
     contact: input.contact.trim().slice(0, 120),
     status: "open",
     isDemo: false,
+    ownerId: input.ownerId ?? null,
     createdAt: new Date().toISOString(),
     offers: [],
   };
 
   if (isDbConfigured()) {
-    await ensureSchema();
+    await ensureSeeded();
     await getPool().query(
-      `INSERT INTO part_requests (id, car, vin, part, city, contact, status, is_demo, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [item.id, item.car, item.vin, item.part, item.city, item.contact, item.status, false, item.createdAt]
+      `INSERT INTO part_requests (id, car, vin, part, city, contact, status, is_demo, owner_id, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [
+        item.id,
+        item.car,
+        item.vin,
+        item.part,
+        item.city,
+        item.contact,
+        item.status,
+        false,
+        item.ownerId,
+        item.createdAt,
+      ]
     );
     return item;
   }
 
   const list = await readFallback();
-  const next = [item, ...list];
-  await writeFallback(next);
+  await writeFallback([item, ...list]);
   return item;
+}
+
+export async function setRequestStatus(
+  id: string,
+  ownerId: string,
+  status: "open" | "closed"
+): Promise<boolean> {
+  if (isDbConfigured()) {
+    await ensureSeeded();
+    const res = await getPool().query(
+      "UPDATE part_requests SET status = $1 WHERE id = $2 AND owner_id = $3",
+      [status, id, ownerId]
+    );
+    return (res.rowCount ?? 0) > 0;
+  }
+
+  const list = await readFallback();
+  let updated = false;
+  const next = list.map((r) => {
+    if (r.id === id && r.ownerId === ownerId) {
+      updated = true;
+      return { ...r, status };
+    }
+    return r;
+  });
+  if (updated) await writeFallback(next);
+  return updated;
 }
 
 export async function addOffer(
@@ -296,6 +340,7 @@ export async function addOffer(
     availability: string;
     comment: string;
     contact: string;
+    supplierId?: string | null;
   }
 ): Promise<PartOffer | null> {
   const existing = await getRequestById(requestId);
@@ -310,14 +355,15 @@ export async function addOffer(
     availability: input.availability.trim().slice(0, 60) || "В наявності",
     comment: input.comment.trim().slice(0, 500),
     contact: input.contact.trim().slice(0, 120),
+    supplierId: input.supplierId ?? null,
     createdAt: new Date().toISOString(),
   };
 
   if (isDbConfigured()) {
-    await ensureSchema();
+    await ensureSeeded();
     await getPool().query(
-      `INSERT INTO part_offers (id, request_id, supplier_name, price, condition, availability, comment, contact, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      `INSERT INTO part_offers (id, request_id, supplier_name, price, condition, availability, comment, contact, supplier_id, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [
         offer.id,
         offer.requestId,
@@ -327,6 +373,7 @@ export async function addOffer(
         offer.availability,
         offer.comment,
         offer.contact,
+        offer.supplierId,
         offer.createdAt,
       ]
     );

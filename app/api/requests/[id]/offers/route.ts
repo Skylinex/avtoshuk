@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { addOffer } from "@/lib/requests-store";
+import { getCurrentUser } from "@/lib/auth";
 import { checkRateLimit, verifySameOrigin } from "@/lib/security";
 
 const ALLOWED_AVAILABILITY = new Set(["В наявності", "1–2 дні", "Під замовлення"]);
@@ -33,6 +34,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
+    const user = await getCurrentUser();
     const offer = await addOffer(id, {
       supplierName,
       price: Math.round(price),
@@ -40,6 +42,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       availability,
       comment,
       contact,
+      supplierId: user?.id ?? null,
     });
 
     if (!offer) {
