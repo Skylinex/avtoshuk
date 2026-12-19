@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { SITE, cities } from "@/lib/data";
+import Logo from "@/components/Logo";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter" });
 
@@ -29,11 +30,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen flex flex-col glow-bg bg-no-repeat">
         <header className="bg-[#0B0B0F]/80 backdrop-blur border-b sticky top-0 z-10">
           <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2 text-lg font-bold shrink-0">
-              <span className="w-8 h-8 rounded-lg bg-[#C6FF3D] text-black grid place-items-center text-sm font-extrabold">
-                А
-              </span>
-              Автошук
+            <Link href="/" className="shrink-0 hover:opacity-90 transition">
+              <Logo />
             </Link>
             <nav className="hidden md:flex gap-5 text-sm text-zinc-400">
               {navLinks.map((n) => (
@@ -63,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="border-t mt-10">
           <div className="max-w-6xl mx-auto px-4 py-10 text-sm text-zinc-400 grid gap-8 md:grid-cols-3">
             <div>
-              <div className="font-bold text-white mb-2">Автошук</div>
+              <div className="mb-2"><Logo compact /></div>
               <p>{SITE.tagline}. Миттєвий пошук по перевірених майданчиках.</p>
             </div>
             <div>
