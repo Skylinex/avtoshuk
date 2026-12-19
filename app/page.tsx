@@ -14,8 +14,8 @@ export default function Home() {
             Безкоштовний підбір запчастин по всій Україні
           </span>
           <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05] max-w-4xl">
-            Не шукай запчастину сам —{" "}
-            <span className="text-[#C6FF3D]">продавці самі назвуть ціну</span>
+            Одна заявка —{" "}
+            <span className="text-[#C6FF3D]">найкращі ціни від продавців</span>
           </h1>
           <p className="text-zinc-400 max-w-2xl text-lg">
             Залиш 1 заявку за 20 секунд: вкажи авто, потрібну деталь або VIN. Продавці й розборки запропонують ціну — нові або б/у.
