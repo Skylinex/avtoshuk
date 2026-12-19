@@ -26,6 +26,9 @@ export async function POST(req: Request) {
     const part = String(body?.part ?? "").trim().slice(0, 300);
     const name = String(body?.name ?? "").trim().slice(0, 120);
     const vin = sanitizeVin(body?.vin);
+    const conditionPref = String(body?.conditionPref ?? "any").trim().slice(0, 30);
+    const budget = String(body?.budget ?? "").trim().slice(0, 40);
+    const deliveryPref = String(body?.deliveryPref ?? "Нова пошта").trim().slice(0, 40);
 
     if (contact.length < 5) {
       return NextResponse.json(
@@ -51,7 +54,17 @@ export async function POST(req: Request) {
     let requestId: string | null = null;
     if (kind === "part") {
       const user = await getCurrentUser();
-      const created = await createRequest({ car, vin, part, city, contact, ownerId: user?.id ?? null });
+      const created = await createRequest({
+        car,
+        vin,
+        part,
+        city,
+        contact,
+        ownerId: user?.id ?? null,
+        conditionPref,
+        budget,
+        deliveryPref,
+      });
       requestId = created.id;
     }
 

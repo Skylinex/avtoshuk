@@ -25,6 +25,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const condition = body?.condition === "used" ? "used" : "new";
     const rawAvail = String(body?.availability ?? "В наявності").trim();
     const availability = ALLOWED_AVAILABILITY.has(rawAvail) ? rawAvail : "В наявності";
+    const warranty = String(body?.warranty ?? "").trim().slice(0, 60);
+    const delivery = String(body?.delivery ?? "Нова пошта").trim().slice(0, 60);
     const comment = String(body?.comment ?? "").trim().slice(0, 500);
 
     if (!supplierName || contact.length < 5 || !Number.isFinite(price) || price <= 0 || price > 5_000_000) {
@@ -40,6 +42,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       price: Math.round(price),
       condition,
       availability,
+      warranty,
+      delivery,
       comment,
       contact,
       supplierId: user?.id ?? null,

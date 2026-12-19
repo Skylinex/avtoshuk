@@ -5,6 +5,7 @@ import { brands } from "@/lib/data";
 import type { PartRequest } from "@/lib/requests-store";
 
 type SortMode = "newest" | "brand" | "offers" | "price";
+type TabMode = "all" | "no_offers" | "has_offers" | "open" | "closed";
 
 function detectBrand(carText: string): string | null {
   const s = carText.toLowerCase();
@@ -33,6 +34,7 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
   const [city, setCity] = useState("Всі");
   const [brand, setBrand] = useState("Всі");
   const [sort, setSort] = useState<SortMode>("newest");
+  const [tab, setTab] = useState<TabMode>("all");
   const [q, setQ] = useState("");
 
   const cities = ["Всі", ...Array.from(new Set(initial.map((r) => r.city)))];
@@ -40,6 +42,10 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
 
   const filtered = initial
     .filter((r) => {
+      if (tab === "no_offers" && r.offers.length > 0) return false;
+      if (tab === "has_offers" && r.offers.length === 0) return false;
+      if (tab === "open" && r.status !== "open") return false;
+      if (tab === "closed" && r.status !== "closed") return false;
       const matchCity = city === "Всі" || r.city === city;
       const detected = detectBrand(r.car);
       const matchBrand =
@@ -87,6 +93,32 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
           <div className="text-xs text-zinc-400">Марок у базі</div>
           <div className="text-2xl font-extrabold text-white mt-0.5">{brands.length}</div>
         </div>
+      </div>
+
+      {/* Quick status tabs */}
+      <div className="flex flex-wrap gap-1.5 text-xs">
+        {(
+          [
+            ["all", `Усі (${initial.length})`],
+            ["no_offers", `Без пропозицій (${initial.filter((r) => r.offers.length === 0).length})`],
+            ["has_offers", `Є пропозиції (${initial.filter((r) => r.offers.length > 0).length})`],
+            ["open", `Відкриті (${initial.filter((r) => r.status === "open").length})`],
+            ["closed", `Закриті (${initial.filter((r) => r.status === "closed").length})`],
+          ] as [TabMode, string][]
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`px-3 py-1.5 rounded-full transition ${
+              tab === key
+                ? "bg-[#C6FF3D] text-black font-semibold"
+                : "bg-white/[0.05] text-zinc-300 hover:bg-white/15"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* Filters & sorting bar */}

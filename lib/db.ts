@@ -46,9 +46,15 @@ export async function ensureDbSchema(): Promise<void> {
       status TEXT NOT NULL DEFAULT 'open',
       is_demo BOOLEAN NOT NULL DEFAULT FALSE,
       owner_id TEXT NULL,
+      condition_pref TEXT NOT NULL DEFAULT 'any',
+      budget TEXT NOT NULL DEFAULT '',
+      delivery_pref TEXT NOT NULL DEFAULT 'Нова пошта',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     ALTER TABLE part_requests ADD COLUMN IF NOT EXISTS owner_id TEXT NULL;
+    ALTER TABLE part_requests ADD COLUMN IF NOT EXISTS condition_pref TEXT NOT NULL DEFAULT 'any';
+    ALTER TABLE part_requests ADD COLUMN IF NOT EXISTS budget TEXT NOT NULL DEFAULT '';
+    ALTER TABLE part_requests ADD COLUMN IF NOT EXISTS delivery_pref TEXT NOT NULL DEFAULT 'Нова пошта';
     CREATE TABLE IF NOT EXISTS part_offers (
       id TEXT PRIMARY KEY,
       request_id TEXT NOT NULL REFERENCES part_requests(id) ON DELETE CASCADE,
@@ -56,12 +62,24 @@ export async function ensureDbSchema(): Promise<void> {
       price INTEGER NOT NULL,
       condition TEXT NOT NULL DEFAULT 'new',
       availability TEXT NOT NULL DEFAULT 'В наявності',
+      warranty TEXT NOT NULL DEFAULT '',
+      delivery TEXT NOT NULL DEFAULT 'Нова пошта',
       comment TEXT NOT NULL DEFAULT '',
       contact TEXT NOT NULL,
       supplier_id TEXT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     ALTER TABLE part_offers ADD COLUMN IF NOT EXISTS supplier_id TEXT NULL;
+    ALTER TABLE part_offers ADD COLUMN IF NOT EXISTS warranty TEXT NOT NULL DEFAULT '';
+    ALTER TABLE part_offers ADD COLUMN IF NOT EXISTS delivery TEXT NOT NULL DEFAULT 'Нова пошта';
+    CREATE TABLE IF NOT EXISTS reports (
+      id TEXT PRIMARY KEY,
+      target_type TEXT NOT NULL,
+      target_id TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      comment TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
   `);
   schemaReady = true;
 }

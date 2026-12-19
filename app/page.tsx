@@ -24,12 +24,13 @@ export default async function Home() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.08]">
-            Одна заявка —{" "}
-            <span className="text-[#C6FF3D]">найкращі ціни</span> від продавців
+            Знайди запчастину.{" "}
+            <span className="text-[#C6FF3D]">Порівняй пропозиції.</span>{" "}
+            Заощаджуй.
           </h1>
 
           <p className="text-zinc-400 text-sm sm:text-base max-w-xl leading-relaxed">
-            Вкажи авто та деталь — розборки й магазини пропонують ціну прямо в коментарях. Зараз усі функції та контакти відкриті безкоштовно.
+            Одна заявка — пропозиції від магазинів, авторозборок і постачальників з усієї України. Безкоштовно для покупців.
           </p>
 
           <div className="grid grid-cols-3 gap-2.5 max-w-md pt-1">
@@ -64,6 +65,21 @@ export default async function Home() {
         </div>
 
         <LeadForm compact />
+      </section>
+
+      {/* 4 compact value propositions */}
+      <section className="grid gap-2.5 grid-cols-2 lg:grid-cols-4">
+        {[
+          ["Безкоштовно", "0% комісії за заявку"],
+          ["Кілька продавців", "Порівнюй ціни й умови"],
+          ["Прозорість", "Стан, гарантія й доставка"],
+          ["Вся Україна", "20 обласних центрів"],
+        ].map(([t, d]) => (
+          <div key={t} className="bg-white/[0.03] border border-white/10 rounded-xl px-3.5 py-2.5">
+            <div className="text-xs font-bold text-[#C6FF3D]">{t}</div>
+            <div className="text-[11px] text-zinc-400 mt-0.5">{d}</div>
+          </div>
+        ))}
       </section>
 
       {/* Main structured 2-column workspace: Live Feed + How it works & Brands */}
@@ -109,9 +125,10 @@ export default async function Home() {
           <div className={panel}>
             <h2 className="text-sm font-bold text-white mb-2">Як це працює</h2>
             <ol className="space-y-1.5 text-xs text-zinc-400">
-              <li><span className="text-[#C6FF3D] font-bold mr-1.5">1.</span>Залишаєш заявку безкоштовно за 20 сек.</li>
-              <li><span className="text-[#C6FF3D] font-bold mr-1.5">2.</span>Продавці пропонують ціни в коментарях.</li>
-              <li><span className="text-[#C6FF3D] font-bold mr-1.5">3.</span>Обираєш найкращу пропозицію й купуєш.</li>
+              <li><span className="text-[#C6FF3D] font-bold mr-1.5">1.</span>Опиши авто, деталь і за можливості VIN.</li>
+              <li><span className="text-[#C6FF3D] font-bold mr-1.5">2.</span>Продавці надсилають ціни, стан і гарантію.</li>
+              <li><span className="text-[#C6FF3D] font-bold mr-1.5">3.</span>Порівняй умови й обери найкращий варіант.</li>
+              <li><span className="text-[#C6FF3D] font-bold mr-1.5">4.</span>Уточни сумісність і домовся про доставку.</li>
             </ol>
           </div>
 

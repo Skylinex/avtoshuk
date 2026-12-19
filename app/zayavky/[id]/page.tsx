@@ -6,10 +6,18 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import OfferForm from "@/components/OfferForm";
 import ContactGate from "@/components/ContactGate";
+import ReportButton from "@/components/ReportButton";
 
 export const dynamic = "force-dynamic";
 
 type P = { params: Promise<{ id: string }> };
+
+const CONDITION_LABELS: Record<string, string> = {
+  any: "Будь-який стан",
+  new: "Тільки нова",
+  used: "Б/у (оригінал)",
+  restored: "Відновлена",
+};
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params;
@@ -38,24 +46,33 @@ export default async function Page({ params }: P) {
   const bestPrice = sortedOffers.length ? sortedOffers[0].price : null;
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <nav className="text-sm text-zinc-400">
+    <div className="max-w-3xl space-y-5">
+      <nav className="text-xs text-zinc-400">
         <Link className="hover:text-white" href="/zayavky">Дашборд заявок</Link> / {r.id}
       </nav>
 
-      <div className="bg-white/[0.04] border rounded-3xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="px-2.5 py-0.5 rounded-full bg-[#C6FF3D]/15 text-[#C6FF3D] font-medium">
-            {r.city}
-          </span>
-          <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-300">
-            {r.status === "open" ? "Відкрита" : "Закрита"}
-          </span>
-          {r.isDemo && (
-            <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-400">
-              Приклад заявки
+      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#C6FF3D]/15 text-[#C6FF3D] font-medium">
+              {r.city}
             </span>
-          )}
+            <span
+              className={`px-2.5 py-0.5 rounded-full ${
+                r.status === "open"
+                  ? "bg-emerald-500/15 text-emerald-300"
+                  : "bg-zinc-500/20 text-zinc-400"
+              }`}
+            >
+              {r.status === "open" ? "Відкрита" : "Закрита"}
+            </span>
+            {r.isDemo && (
+              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-400">
+                Приклад заявки
+              </span>
+            )}
+          </div>
+          <ReportButton targetType="request" targetId={r.id} />
         </div>
 
         <div>
@@ -63,22 +80,36 @@ export default async function Page({ params }: P) {
           <p className="text-zinc-300 mt-1 text-base">{r.car}</p>
         </div>
 
-        <div className="bg-white/[0.04] border rounded-xl p-3 text-sm">
-          <div className="text-xs text-zinc-500">VIN-код</div>
-          <div className="font-mono mt-0.5">{r.vin || "Не вказано"}</div>
+        <div className="grid gap-2.5 sm:grid-cols-4 text-xs">
+          <div className="bg-white/[0.04] border border-white/10 rounded-xl p-2.5">
+            <div className="text-zinc-500">VIN-код</div>
+            <div className="font-mono mt-0.5 text-zinc-200 truncate">{r.vin || "Не вказано"}</div>
+          </div>
+          <div className="bg-white/[0.04] border border-white/10 rounded-xl p-2.5">
+            <div className="text-zinc-500">Бажаний стан</div>
+            <div className="mt-0.5 text-zinc-200">{CONDITION_LABELS[r.conditionPref ?? "any"] ?? "Будь-який"}</div>
+          </div>
+          <div className="bg-white/[0.04] border border-white/10 rounded-xl p-2.5">
+            <div className="text-zinc-500">Бюджет</div>
+            <div className="mt-0.5 text-zinc-200">{r.budget || "Не вказано"}</div>
+          </div>
+          <div className="bg-white/[0.04] border border-white/10 rounded-xl p-2.5">
+            <div className="text-zinc-500">Доставка</div>
+            <div className="mt-0.5 text-zinc-200">{r.deliveryPref || "Нова пошта"}</div>
+          </div>
         </div>
 
         <ContactGate contact={visibleContact} unlocked={isPro} freeMode={!paywall} />
       </div>
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold">
-            Пропозиції постачальників ({sortedOffers.length})
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">
+            Пропозиції продавців ({sortedOffers.length})
           </h2>
           {bestPrice !== null && (
             <span className="text-xs text-[#C6FF3D]">
-              Найкраща: {bestPrice.toLocaleString("uk-UA")} ₴
+              Найнижча ціна: {bestPrice.toLocaleString("uk-UA")} ₴ · порівняйте також стан і гарантію
             </span>
           )}
         </div>
@@ -88,18 +119,18 @@ export default async function Page({ params }: P) {
             {sortedOffers.map((o, idx) => (
               <div
                 key={o.id}
-                className={`rounded-2xl p-5 border space-y-2 ${
+                className={`rounded-2xl p-4 border space-y-2.5 ${
                   idx === 0
-                    ? "bg-[#C6FF3D]/[0.07] border-[#C6FF3D]/50"
-                    : "bg-white/[0.04]"
+                    ? "bg-[#C6FF3D]/[0.06] border-[#C6FF3D]/45"
+                    : "bg-white/[0.03] border-white/10"
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold">{o.supplierName}</span>
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="font-bold text-sm text-white">{o.supplierName}</span>
                     {idx === 0 && (
                       <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#C6FF3D] text-black font-semibold">
-                        Найкраща ціна
+                        Найнижча ціна
                       </span>
                     )}
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-zinc-300">
@@ -114,15 +145,20 @@ export default async function Page({ params }: P) {
 
                 {o.comment && <p className="text-sm text-zinc-200 leading-relaxed">{o.comment}</p>}
 
-                <div className="text-xs text-zinc-400 pt-1">
-                  Контакт продавця: <span className="text-white font-medium">{o.contact}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.07] text-xs text-zinc-400">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span>Доставка: <span className="text-zinc-200">{o.delivery || "Нова пошта"}</span></span>
+                    {o.warranty && <span>Гарантія: <span className="text-zinc-200">{o.warranty}</span></span>}
+                    <span>Контакт: <span className="text-white font-medium">{o.contact}</span></span>
+                  </div>
+                  <ReportButton targetType="offer" targetId={o.id} />
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="bg-white/[0.04] border rounded-2xl p-6 text-sm text-zinc-400">
-            Пропозицій ще немає — станьте першим постачальником, який запропонує ціну!
+          <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 text-sm text-zinc-400">
+            Пропозицій ще немає — станьте першим продавцем, який запропонує ціну!
           </div>
         )}
       </section>

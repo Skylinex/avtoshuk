@@ -55,6 +55,10 @@ export default async function Page({ params }: P) {
       <h2 className="text-xl font-semibold -mt-3">{c.title}</h2>
       <p className="text-zinc-300 leading-relaxed">{c.summary}</p>
 
+      <div className="bg-amber-400/10 border border-amber-400/30 rounded-xl px-4 py-3 text-xs text-amber-200 leading-relaxed">
+        <b>Важливо:</b> код помилки не є остаточним діагнозом. Один і той самий код може мати різні причини та рівень небезпеки. Якщо двигун стукає, димить, перегрівається або блимає Check Engine — зупиніться та зверніться на СТО.
+      </div>
+
       <div className="bg-white/[0.04] border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="text-xs text-zinc-400">Орієнтовний бюджет ремонту в Україні</div>

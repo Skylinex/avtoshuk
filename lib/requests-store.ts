@@ -12,6 +12,8 @@ export type PartOffer = {
   price: number;
   condition: OfferCondition;
   availability: string;
+  warranty?: string;
+  delivery?: string;
   comment: string;
   contact: string;
   supplierId?: string | null;
@@ -28,6 +30,9 @@ export type PartRequest = {
   status: "open" | "closed";
   isDemo?: boolean;
   ownerId?: string | null;
+  conditionPref?: string;
+  budget?: string;
+  deliveryPref?: string;
   createdAt: string;
   offers: PartOffer[];
 };
@@ -381,10 +386,10 @@ export async function listRequests(): Promise<PartRequest[]> {
     await ensureSeeded();
     const p = getPool();
     const reqs = await p.query(
-      "SELECT id, car, vin, part, city, contact, status, is_demo, owner_id, created_at FROM part_requests ORDER BY created_at DESC LIMIT 100"
+      "SELECT id, car, vin, part, city, contact, status, is_demo, owner_id, condition_pref, budget, delivery_pref, created_at FROM part_requests ORDER BY created_at DESC LIMIT 100"
     );
     const offs = await p.query(
-      "SELECT id, request_id, supplier_name, price, condition, availability, comment, contact, supplier_id, created_at FROM part_offers ORDER BY price ASC, created_at ASC"
+      "SELECT id, request_id, supplier_name, price, condition, availability, warranty, delivery, comment, contact, supplier_id, created_at FROM part_offers ORDER BY price ASC, created_at ASC"
     );
     const byReq = new Map<string, PartOffer[]>();
     for (const o of offs.rows) {
@@ -396,6 +401,8 @@ export async function listRequests(): Promise<PartRequest[]> {
         price: Number(o.price),
         condition: o.condition === "used" ? "used" : "new",
         availability: o.availability,
+        warranty: o.warranty || "",
+        delivery: o.delivery || "Нова пошта",
         comment: o.comment,
         contact: o.contact,
         supplierId: o.supplier_id ?? null,
@@ -413,6 +420,9 @@ export async function listRequests(): Promise<PartRequest[]> {
       status: r.status === "closed" ? "closed" : "open",
       isDemo: Boolean(r.is_demo),
       ownerId: r.owner_id ?? null,
+      conditionPref: r.condition_pref || "any",
+      budget: r.budget || "",
+      deliveryPref: r.delivery_pref || "Нова пошта",
       createdAt: new Date(r.created_at).toISOString(),
       offers: byReq.get(r.id) ?? [],
     }));
@@ -458,6 +468,9 @@ export async function createRequest(input: {
   city: string;
   contact: string;
   ownerId?: string | null;
+  conditionPref?: string;
+  budget?: string;
+  deliveryPref?: string;
 }): Promise<PartRequest> {
   const item: PartRequest = {
     id: makeId("req"),
@@ -469,6 +482,9 @@ export async function createRequest(input: {
     status: "open",
     isDemo: false,
     ownerId: input.ownerId ?? null,
+    conditionPref: (input.conditionPref ?? "any").trim().slice(0, 30),
+    budget: (input.budget ?? "").trim().slice(0, 40),
+    deliveryPref: (input.deliveryPref ?? "Нова пошта").trim().slice(0, 40),
     createdAt: new Date().toISOString(),
     offers: [],
   };
@@ -476,8 +492,8 @@ export async function createRequest(input: {
   if (isDbConfigured()) {
     await ensureSeeded();
     await getPool().query(
-      `INSERT INTO part_requests (id, car, vin, part, city, contact, status, is_demo, owner_id, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      `INSERT INTO part_requests (id, car, vin, part, city, contact, status, is_demo, owner_id, condition_pref, budget, delivery_pref, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
       [
         item.id,
         item.car,
@@ -488,6 +504,9 @@ export async function createRequest(input: {
         item.status,
         false,
         item.ownerId,
+        item.conditionPref,
+        item.budget,
+        item.deliveryPref,
         item.createdAt,
       ]
     );
@@ -533,6 +552,8 @@ export async function addOffer(
     price: number;
     condition: OfferCondition;
     availability: string;
+    warranty?: string;
+    delivery?: string;
     comment: string;
     contact: string;
     supplierId?: string | null;
@@ -548,6 +569,8 @@ export async function addOffer(
     price: Math.max(0, Math.round(Number(input.price) || 0)),
     condition: input.condition === "used" ? "used" : "new",
     availability: input.availability.trim().slice(0, 60) || "В наявності",
+    warranty: (input.warranty ?? "").trim().slice(0, 60),
+    delivery: (input.delivery ?? "Нова пошта").trim().slice(0, 60),
     comment: input.comment.trim().slice(0, 500),
     contact: input.contact.trim().slice(0, 120),
     supplierId: input.supplierId ?? null,
@@ -557,8 +580,8 @@ export async function addOffer(
   if (isDbConfigured()) {
     await ensureSeeded();
     await getPool().query(
-      `INSERT INTO part_offers (id, request_id, supplier_name, price, condition, availability, comment, contact, supplier_id, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      `INSERT INTO part_offers (id, request_id, supplier_name, price, condition, availability, warranty, delivery, comment, contact, supplier_id, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
       [
         offer.id,
         offer.requestId,
@@ -566,6 +589,8 @@ export async function addOffer(
         offer.price,
         offer.condition,
         offer.availability,
+        offer.warranty,
+        offer.delivery,
         offer.comment,
         offer.contact,
         offer.supplierId,
