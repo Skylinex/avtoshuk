@@ -7,6 +7,7 @@ import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subs
 import OfferForm from "@/components/OfferForm";
 import ContactGate from "@/components/ContactGate";
 import ReportButton from "@/components/ReportButton";
+import RequestViewTracker from "@/components/RequestViewTracker";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,7 @@ export default async function Page({ params }: P) {
 
   return (
     <div className="max-w-3xl space-y-5">
+      <RequestViewTracker requestId={r.id} status={r.status} offersCount={r.offers.length} />
       <nav className="text-xs text-zinc-400">
         <Link className="hover:text-white" href="/zayavky">Дашборд заявок</Link> / {r.id}
       </nav>

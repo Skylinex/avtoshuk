@@ -1,25 +1,36 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo, useRef } from "react";
 import Link from "next/link";
-import { cities } from "@/lib/data";
+import { brands, cities } from "@/lib/data";
+import { trackEvent } from "@/lib/analytics";
 
 const field =
-  "w-full bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#C6FF3D]/70 transition";
+  "w-full min-h-[44px] bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#C6FF3D]/70 focus-visible:outline-2 focus-visible:outline-[#C6FF3D]/40 transition";
+
+const currentYear = new Date().getFullYear();
+const YEARS = Array.from({ length: currentYear - 1989 }, (_, i) => String(currentYear - i));
 
 export default function LeadForm({
+  id,
   kind = "part",
   defaultCar = "",
   defaultVin = "",
   defaultPart = "",
   compact = false,
 }: {
+  id?: string;
   kind?: "part" | "partner";
   defaultCar?: string;
   defaultVin?: string;
   defaultPart?: string;
   compact?: boolean;
 }) {
+  const startedRef = useRef(false);
   const [name, setName] = useState("");
+  const [manualCar, setManualCar] = useState(Boolean(defaultCar));
+  const [brandSlug, setBrandSlug] = useState("");
+  const [modelName, setModelName] = useState("");
+  const [year, setYear] = useState("");
   const [car, setCar] = useState(defaultCar);
   const [vin, setVin] = useState(defaultVin);
   const [part, setPart] = useState(defaultPart);
@@ -34,8 +45,33 @@ export default function LeadForm({
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [requestUrl, setRequestUrl] = useState<string | null>(null);
 
+  const selectedBrand = useMemo(
+    () => brands.find((b) => b.slug === brandSlug) || null,
+    [brandSlug]
+  );
+
+  function markStarted() {
+    if (!startedRef.current && kind === "part") {
+      startedRef.current = true;
+      trackEvent("request_form_start", { form: compact ? "hero_compact" : "full" });
+    }
+  }
+
+  function composedCar(): string {
+    if (manualCar) return car.trim();
+    const parts = [selectedBrand?.name, modelName, year].filter(Boolean);
+    return parts.join(" ").trim();
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const finalCar = kind === "partner" ? "" : composedCar();
+    if (kind === "part" && !finalCar) {
+      setStatus("error");
+      setMsg("Оберіть марку й модель авто або введіть їх вручну.");
+      return;
+    }
+
     setStatus("sending");
     setMsg("");
     setRequestUrl(null);
@@ -46,7 +82,7 @@ export default function LeadForm({
         body: JSON.stringify({
           kind,
           name,
-          car,
+          car: finalCar,
           vin,
           part,
           city,
@@ -62,6 +98,13 @@ export default function LeadForm({
       setMsg(data.message);
       setCreatedId(data.requestId || null);
       setRequestUrl(data.requestUrl || null);
+      if (kind === "part") {
+        // Never send VIN, contacts, or personal data to analytics
+        trackEvent("request_form_submit", {
+          form: compact ? "hero_compact" : "full",
+          has_vin: vin.trim().length >= 5 ? 1 : 0,
+        });
+      }
       setPart("");
       setContact("");
       setBudget("");
@@ -73,12 +116,17 @@ export default function LeadForm({
 
   if (status === "done") {
     return (
-      <div className="bg-[#C6FF3D]/10 border border-[#C6FF3D]/40 rounded-2xl p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+      <div
+        id={id}
+        className="bg-[#C6FF3D]/10 border border-[#C6FF3D]/40 rounded-2xl p-5 space-y-3"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="font-bold text-base text-[#C6FF3D]">
             ✓ Заявку створено{createdId ? ` · № ${createdId}` : ""}
           </div>
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">
+          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">
             Очікує пропозицій
           </span>
         </div>
@@ -91,15 +139,18 @@ export default function LeadForm({
           {requestUrl && (
             <Link
               href={requestUrl}
-              className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black font-semibold text-xs px-4 py-2 rounded-xl transition"
+              className="inline-flex items-center min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black font-semibold text-xs px-4 py-2 rounded-xl transition"
             >
               Переглянути заявку →
             </Link>
           )}
           <button
             type="button"
-            onClick={() => setStatus("idle")}
-            className="text-xs text-zinc-400 underline hover:text-white px-2 py-2"
+            onClick={() => {
+              startedRef.current = false;
+              setStatus("idle");
+            }}
+            className="min-h-[44px] text-xs text-zinc-400 underline hover:text-white px-2 py-2"
           >
             Створити ще одну
           </button>
@@ -110,20 +161,23 @@ export default function LeadForm({
 
   return (
     <form
+      id={id}
       onSubmit={submit}
-      className={`bg-white/[0.04] border border-white/10 rounded-2xl ${compact ? "p-4 space-y-2.5" : "p-5 space-y-3"}`}
+      onFocusCapture={markStarted}
+      className={`bg-white/[0.04] border border-white/10 rounded-2xl ${compact ? "p-4 sm:p-5 space-y-2.5" : "p-5 space-y-3"}`}
     >
       {kind === "partner" ? (
         <>
           <div className="grid gap-2.5 md:grid-cols-2">
             <input
               required
+              aria-label="Назва СТО, розборки або магазину"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Назва СТО / розборки / магазину"
               className={field}
             />
-            <select value={city} onChange={(e) => setCity(e.target.value)} className={field}>
+            <select aria-label="Місто" value={city} onChange={(e) => setCity(e.target.value)} className={field}>
               {cities.map((c) => (
                 <option key={c.slug} value={c.name}>{c.name}</option>
               ))}
@@ -132,6 +186,7 @@ export default function LeadForm({
           </div>
           <input
             required
+            aria-label="Спеціалізація або марки авто"
             value={part}
             onChange={(e) => setPart(e.target.value)}
             placeholder="Які марки або послуги (напр. VAG розборка, ремонт підвіски)"
@@ -140,6 +195,7 @@ export default function LeadForm({
           <div className="grid gap-2.5 md:grid-cols-[1fr_auto]">
             <input
               required
+              aria-label="Телефон або Telegram"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="Телефон або @telegram"
@@ -147,7 +203,7 @@ export default function LeadForm({
             />
             <button
               disabled={status === "sending"}
-              className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
+              className="min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
             >
               {status === "sending" ? "Надсилаємо…" : "Підключитись"}
             </button>
@@ -156,35 +212,106 @@ export default function LeadForm({
       ) : (
         <>
           {compact && (
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 pb-0.5">
               <span className="text-sm font-semibold text-white">Швидка заявка</span>
               <span className="text-[11px] text-[#C6FF3D]">Безкоштовно · без реєстрації</span>
             </div>
           )}
 
-          <div className={compact ? "space-y-2.5" : "grid gap-2.5 md:grid-cols-2"}>
-            <input
-              required
-              value={car}
-              onChange={(e) => setCar(e.target.value)}
-              placeholder="Яке авто? (напр. VW Passat B7 2013 2.0 TDI)"
-              className={field}
-            />
-            <input
-              value={vin}
-              onChange={(e) => setVin(e.target.value.toUpperCase())}
-              placeholder="VIN-код (необовʼязково)"
-              maxLength={17}
-              className={`${field} font-mono text-xs`}
-            />
-          </div>
+          {!manualCar ? (
+            <div className="space-y-1.5">
+              <div className="grid gap-2 grid-cols-2 sm:grid-cols-[1fr_1fr_92px]">
+                <select
+                  required
+                  aria-label="Марка автомобіля"
+                  value={brandSlug}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    if (next === "__manual__") {
+                      setManualCar(true);
+                      return;
+                    }
+                    setBrandSlug(next);
+                    setModelName("");
+                  }}
+                  className={field}
+                >
+                  <option value="">Марка авто *</option>
+                  {brands.map((b) => (
+                    <option key={b.slug} value={b.slug}>{b.name}</option>
+                  ))}
+                  <option value="__manual__">Інша марка…</option>
+                </select>
+
+                <select
+                  required
+                  aria-label="Модель автомобіля"
+                  disabled={!selectedBrand}
+                  value={modelName}
+                  onChange={(e) => {
+                    if (e.target.value === "__manual__") {
+                      setCar(selectedBrand ? `${selectedBrand.name} ` : "");
+                      setManualCar(true);
+                      return;
+                    }
+                    setModelName(e.target.value);
+                  }}
+                  className={`${field} disabled:opacity-50`}
+                >
+                  <option value="">{selectedBrand ? "Модель *" : "Спочатку марка"}</option>
+                  {selectedBrand?.models.map((m) => (
+                    <option key={m.slug} value={m.name}>{m.name}</option>
+                  ))}
+                  {selectedBrand && <option value="__manual__">Інша модель…</option>}
+                </select>
+
+                <select
+                  aria-label="Рік випуску"
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
+                  className={`${field} col-span-2 sm:col-span-1`}
+                >
+                  <option value="">Рік</option>
+                  {YEARS.map((y) => (
+                    <option key={y} value={y}>{y}</option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => setManualCar(true)}
+                className="text-[11px] text-zinc-400 hover:text-[#C6FF3D] underline transition"
+              >
+                Не знайшли марку чи модель? Ввести вручну
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <input
+                required
+                aria-label="Марка, модель і рік автомобіля"
+                value={car}
+                onChange={(e) => setCar(e.target.value)}
+                placeholder="Яке авто? (напр. VW Passat B7 2013 2.0 TDI)"
+                className={field}
+              />
+              <button
+                type="button"
+                onClick={() => setManualCar(false)}
+                className="text-[11px] text-zinc-400 hover:text-[#C6FF3D] underline transition"
+              >
+                Обрати зі списку марок
+              </button>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <input
               required
+              aria-label="Назва запчастини"
               value={part}
               onChange={(e) => setPart(e.target.value)}
-              placeholder="Яка запчастина потрібна? (напр. передня права фара)"
+              placeholder="Яка запчастина потрібна? (напр. передня права фара) *"
               className={field}
             />
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -193,23 +320,33 @@ export default function LeadForm({
                 onClick={() => {
                   if (!part) setPart("Не знаю точну назву — опишу проблему: ");
                 }}
-                className="text-zinc-400 hover:text-[#C6FF3D] underline transition"
+                className="text-zinc-400 hover:text-[#C6FF3D] underline transition py-0.5"
               >
                 Не знаю точну назву деталі
               </button>
               <button
                 type="button"
                 onClick={() => setShowMore((v) => !v)}
-                className="text-[#C6FF3D] hover:underline"
+                className="text-[#C6FF3D] hover:underline py-0.5"
               >
                 {showMore ? "Сховати деталі ▲" : "Уточнити стан / бюджет ▼"}
               </button>
             </div>
           </div>
 
+          <input
+            aria-label="VIN-код (необовʼязково)"
+            value={vin}
+            onChange={(e) => setVin(e.target.value.toUpperCase())}
+            placeholder="VIN-код (необовʼязково — для точного підбору)"
+            maxLength={17}
+            className={`${field} font-mono text-xs`}
+          />
+
           {showMore && (
-            <div className="grid gap-2 sm:grid-cols-3 pt-1 border-t border-white/[0.07]">
+            <div className="grid gap-2 sm:grid-cols-3 pt-2 border-t border-white/[0.07]">
               <select
+                aria-label="Бажаний стан запчастини"
                 value={conditionPref}
                 onChange={(e) => setConditionPref(e.target.value)}
                 className={`${field} text-xs`}
@@ -220,12 +357,14 @@ export default function LeadForm({
                 <option value="restored">Відновлена</option>
               </select>
               <input
+                aria-label="Орієнтовний бюджет"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 placeholder="Бюджет (необовʼязково)"
                 className={`${field} text-xs`}
               />
               <select
+                aria-label="Спосіб доставки"
                 value={deliveryPref}
                 onChange={(e) => setDeliveryPref(e.target.value)}
                 className={`${field} text-xs`}
@@ -237,8 +376,8 @@ export default function LeadForm({
             </div>
           )}
 
-          <div className={compact ? "grid gap-2.5 grid-cols-[130px_1fr]" : "grid gap-2.5 md:grid-cols-[170px_1fr_auto]"}>
-            <select value={city} onChange={(e) => setCity(e.target.value)} className={field}>
+          <div className={compact ? "grid gap-2.5 sm:grid-cols-[135px_1fr]" : "grid gap-2.5 md:grid-cols-[170px_1fr_auto]"}>
+            <select aria-label="Місто" value={city} onChange={(e) => setCity(e.target.value)} className={field}>
               {cities.map((c) => (
                 <option key={c.slug} value={c.name}>{c.name}</option>
               ))}
@@ -246,15 +385,16 @@ export default function LeadForm({
             </select>
             <input
               required
+              aria-label="Телефон або Telegram для звʼязку"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
-              placeholder="Телефон або @telegram"
+              placeholder="Телефон або @telegram *"
               className={field}
             />
             {!compact && (
               <button
                 disabled={status === "sending"}
-                className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
+                className="min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
               >
                 {status === "sending" ? "Публікуємо…" : "Отримати пропозиції →"}
               </button>
@@ -264,19 +404,23 @@ export default function LeadForm({
           {compact && (
             <button
               disabled={status === "sending"}
-              className="w-full bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl py-2.5 transition"
+              className="w-full min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl py-2.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6FF3D]"
             >
-              {status === "sending" ? "Публікуємо…" : "Отримати пропозиції продавців →"}
+              {status === "sending" ? "Публікуємо…" : "Знайти запчастину →"}
             </button>
           )}
         </>
       )}
 
-      {status === "error" && <p className="text-xs text-red-400">{msg}</p>}
+      {status === "error" && (
+        <p className="text-xs text-red-400" role="alert">
+          {msg}
+        </p>
+      )}
       <p className="text-[11px] text-zinc-500">
         {kind === "partner"
           ? "Зараз усі заявки та контакти відкриті безкоштовно для перших партнерів."
-          : "Безкоштовно · Без зобовʼязань купувати."}
+          : "Безкоштовно · VIN не обовʼязковий · Без зобовʼязань купувати."}
       </p>
     </form>
   );
