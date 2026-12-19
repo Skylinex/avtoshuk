@@ -67,53 +67,53 @@ export default function VinDecoder() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={decode} className="bg-white/[0.04] border rounded-3xl p-5 flex flex-col sm:flex-row gap-3">
+      <form onSubmit={decode} className="bg-white border rounded-3xl p-5 flex flex-col sm:flex-row gap-3">
         <input
           value={vin}
           onChange={(e) => setVin(e.target.value.toUpperCase())}
           maxLength={17}
           placeholder="Введіть 17-значний VIN-код (напр. 1HGCM82633A004352)"
-          className="flex-1 bg-white/[0.06] border rounded-xl px-4 py-3 text-sm tracking-wider font-mono outline-none focus:border-[#C6FF3D]/70"
+          className="flex-1 bg-[#F5F7FA] border rounded-xl px-4 py-3 text-sm tracking-wider font-mono outline-none focus:border-[#168FE0]/70"
         />
         <button
           disabled={loading}
-          className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black font-semibold rounded-xl px-7 py-3 whitespace-nowrap transition"
+          className="bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white font-semibold rounded-xl px-7 py-3 whitespace-nowrap transition"
         >
           {loading ? "Перевіряємо…" : "Розшифрувати VIN"}
         </button>
       </form>
 
-      <div className="flex flex-wrap gap-2 text-xs text-zinc-400">
+      <div className="flex flex-wrap gap-2 text-xs text-[#64748B]">
         <span>Приклад для тесту:</span>
         <button
           type="button"
           onClick={() => setVin("1HGCM82633A004352")}
-          className="text-[#C6FF3D] underline font-mono"
+          className="text-[#168FE0] underline font-mono"
         >
           1HGCM82633A004352
         </button>
         <button
           type="button"
           onClick={() => setVin("WV1ZZZ7HZ8H012345")}
-          className="text-[#C6FF3D] underline font-mono"
+          className="text-[#168FE0] underline font-mono"
         >
           WV1ZZZ7HZ8H012345
         </button>
       </div>
 
-      {error && <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-2xl p-4">{error}</p>}
+      {error && <p className="text-sm text-[#EF4444] bg-red-500/10 border border-red-500/30 rounded-2xl p-4">{error}</p>}
 
       {result && (
         <div className="space-y-4">
-          <div className="bg-white/[0.04] border rounded-3xl p-6">
+          <div className="bg-white border rounded-3xl p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <div className="text-xs text-[#C6FF3D] font-mono">{result.vin}</div>
+                <div className="text-xs text-[#168FE0] font-mono">{result.vin}</div>
                 <h2 className="text-2xl font-bold mt-1">{carTitle}</h2>
               </div>
               <Link
                 href={`/zapyt?car=${encodeURIComponent(carTitle)}&vin=${encodeURIComponent(result.vin)}`}
-                className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+                className="bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition"
               >
                 Підібрати запчастини по VIN →
               </Link>
@@ -130,8 +130,8 @@ export default function VinDecoder() {
                 ["Коробка", result.transmission],
                 ["Країна збірки", result.country],
               ].map(([label, val]) => (
-                <div key={label} className="bg-white/[0.04] border rounded-xl p-3">
-                  <div className="text-xs text-zinc-500">{label}</div>
+                <div key={label} className="bg-white border rounded-xl p-3">
+                  <div className="text-xs text-[#64748B]">{label}</div>
                   <div className="font-medium mt-0.5">{val}</div>
                 </div>
               ))}
@@ -139,30 +139,30 @@ export default function VinDecoder() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="bg-white/[0.04] border rounded-2xl p-5 flex flex-col justify-between gap-3">
+            <div className="bg-white border rounded-2xl p-5 flex flex-col justify-between gap-3">
               <div>
-                <div className="text-xs text-[#C6FF3D] mb-1">Рекомендовано перед покупкою</div>
+                <div className="text-xs text-[#168FE0] mb-1">Рекомендовано перед покупкою</div>
                 <h3 className="font-semibold">Перевірити пробіг, ДТП та історію авто</h3>
-                <p className="text-xs text-zinc-400 mt-1">
+                <p className="text-xs text-[#64748B] mt-1">
                   Базова розшифровка показує лише комплектацію. Повний звіт показує скручений пробіг і страхові випадки.
                 </p>
               </div>
               <Link
                 href={`/zapyt?car=${encodeURIComponent(carTitle)}&vin=${encodeURIComponent(result.vin)}&part=${encodeURIComponent("Потрібна перевірка історії авто по VIN")}`}
-                className="text-sm font-medium text-[#C6FF3D] hover:underline"
+                className="text-sm font-medium text-[#168FE0] hover:underline"
               >
                 Замовити підбір / перевірку →
               </Link>
             </div>
-            <div className="bg-white/[0.04] border rounded-2xl p-5 flex flex-col justify-between gap-3">
+            <div className="bg-white border rounded-2xl p-5 flex flex-col justify-between gap-3">
               <div>
-                <div className="text-xs text-[#C6FF3D] mb-1">Економія для водіїв</div>
+                <div className="text-xs text-[#168FE0] mb-1">Економія для водіїв</div>
                 <h3 className="font-semibold">Потрібна автоцивілка (ОСАГО)?</h3>
-                <p className="text-xs text-zinc-400 mt-1">
+                <p className="text-xs text-[#64748B] mt-1">
                   Скоро тут буде миттєве порівняння тарифів українських страхових компаній онлайн.
                 </p>
               </div>
-              <Link href="/instrumenty/to" className="text-sm font-medium text-zinc-300 hover:text-white">
+              <Link href="/instrumenty/to" className="text-sm font-medium text-[#334155] hover:text-[#101C2C]">
                 Перевірити інтервали ТО →
               </Link>
             </div>

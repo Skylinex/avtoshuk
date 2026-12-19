@@ -24,31 +24,28 @@ export default function Header() {
   const navItemClass = (href: string) =>
     `text-sm whitespace-nowrap transition min-h-[44px] inline-flex items-center ${
       pathname === href || (href !== "/" && pathname.startsWith(href))
-        ? "text-[#C6FF3D] font-medium"
-        : "text-zinc-300 hover:text-white"
+        ? "text-[#168FE0] font-semibold"
+        : "text-[#14263B]/80 hover:text-[#101C2C] font-medium"
     }`;
 
   return (
-    <header className="bg-[#0B0B0F]/90 backdrop-blur border-b border-white/10 sticky top-0 z-30">
+    <header className="bg-white/95 backdrop-blur border-b border-[#E2E8F0] sticky top-0 z-30">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-4 lg:gap-6">
-        <Link href="/" className="shrink-0 hover:opacity-90 transition min-h-[44px] inline-flex items-center" aria-label="Автошук — на головну">
+        <Link
+          href="/"
+          className="shrink-0 hover:opacity-90 transition min-h-[44px] inline-flex items-center"
+          aria-label="Автошук — на головну"
+        >
           <Logo />
         </Link>
 
         {/* Desktop navigation */}
         <nav className="hidden lg:flex items-center gap-5" aria-label="Головна навігація">
-          <Link href="/zayavky" className={navItemClass("/zayavky")}>
-            Заявки
-          </Link>
           <Link href="/zapchastyny" className={navItemClass("/zapchastyny")}>
-            Каталог
+            Запчастини
           </Link>
-          <Link
-            href="/dlia-biznesu"
-            onClick={() => trackEvent("seller_cta_click", { location: "header" })}
-            className={navItemClass("/dlia-biznesu")}
-          >
-            Продавцям
+          <Link href="/zayavky" className={navItemClass("/zayavky")}>
+            Біржа заявок
           </Link>
           <div className="relative">
             <button
@@ -56,7 +53,7 @@ export default function Header() {
               onClick={() => setToolsOpen((v) => !v)}
               aria-expanded={toolsOpen}
               aria-haspopup="menu"
-              className="text-sm text-zinc-300 hover:text-white transition whitespace-nowrap min-h-[44px] inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-[#C6FF3D] rounded-lg px-1"
+              className="text-sm font-medium text-[#14263B]/80 hover:text-[#101C2C] transition whitespace-nowrap min-h-[44px] inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-[#168FE0] rounded-lg px-1"
             >
               Інструменти
               <svg
@@ -77,7 +74,7 @@ export default function Header() {
             {toolsOpen && (
               <div
                 role="menu"
-                className="absolute left-0 top-full mt-1 w-64 bg-[#121218] border border-white/15 rounded-2xl p-2 shadow-2xl z-40"
+                className="absolute left-0 top-full mt-1.5 w-64 bg-white border border-[#E2E8F0] rounded-2xl p-2 shadow-xl shadow-[#101C2C]/8 z-40"
               >
                 {toolLinks.map((t) => (
                   <Link
@@ -88,15 +85,25 @@ export default function Header() {
                       trackEvent("tool_click", { tool: t.href, location: "header" });
                       setToolsOpen(false);
                     }}
-                    className="block px-3 py-2.5 rounded-xl hover:bg-white/[0.06] transition"
+                    className="block px-3 py-2.5 rounded-xl hover:bg-[#F5F7FA] transition"
                   >
-                    <div className="text-sm font-medium text-white">{t.label}</div>
-                    <div className="text-xs text-zinc-400 mt-0.5">{t.desc}</div>
+                    <div className="text-sm font-semibold text-[#101C2C]">{t.label}</div>
+                    <div className="text-xs text-[#64748B] mt-0.5">{t.desc}</div>
                   </Link>
                 ))}
               </div>
             )}
           </div>
+          <Link href="/sto/kyiv" className={navItemClass("/sto")}>
+            СТО
+          </Link>
+          <Link
+            href="/dlia-biznesu"
+            onClick={() => trackEvent("seller_cta_click", { location: "header" })}
+            className={navItemClass("/dlia-biznesu")}
+          >
+            Для бізнесу
+          </Link>
           <Link href="/blog" className={navItemClass("/blog")}>
             Блог
           </Link>
@@ -106,17 +113,17 @@ export default function Header() {
         <div className="ml-auto flex items-center gap-2 shrink-0">
           <Link
             href="/auth"
-            className="hidden sm:inline-flex items-center text-sm text-zinc-300 hover:text-white border border-white/15 hover:border-white/30 px-4 min-h-[44px] rounded-xl whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-[#C6FF3D]"
+            className="hidden sm:inline-flex items-center text-sm font-medium text-[#14263B] hover:text-[#101C2C] border border-[#E2E8F0] hover:border-[#168FE0]/60 bg-white px-4 min-h-[42px] rounded-[10px] whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-[#168FE0]"
           >
             Увійти
           </Link>
           <Link
             href="/zapyt"
             onClick={() => trackEvent("hero_cta_click", { location: "header" })}
-            className="inline-flex items-center bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-3.5 sm:px-5 min-h-[44px] rounded-xl whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6FF3D]"
+            className="inline-flex items-center bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold px-3.5 sm:px-5 min-h-[42px] rounded-[10px] whitespace-nowrap transition shadow-sm shadow-[#168FE0]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168FE0]"
           >
-            <span className="sm:hidden">Заявка</span>
-            <span className="hidden sm:inline">Знайти запчастину</span>
+            <span className="sm:hidden">+ Заявка</span>
+            <span className="hidden sm:inline">+ Знайти запчастину</span>
           </Link>
 
           {/* Mobile hamburger button */}
@@ -126,7 +133,7 @@ export default function Header() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? "Закрити меню" : "Відкрити меню"}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-white/15 text-zinc-200 hover:border-[#C6FF3D]/60 hover:text-white transition focus-visible:outline-2 focus-visible:outline-[#C6FF3D]"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-[10px] border border-[#E2E8F0] text-[#14263B] hover:border-[#168FE0]/60 transition focus-visible:outline-2 focus-visible:outline-[#168FE0]"
           >
             {mobileOpen ? (
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -146,26 +153,29 @@ export default function Header() {
         <nav
           id="mobile-nav"
           aria-label="Мобільна навігація"
-          className="lg:hidden border-t border-white/10 bg-[#0B0B0F] px-4 py-3 space-y-1"
+          className="lg:hidden border-t border-[#E2E8F0] bg-white px-4 py-3 space-y-1 shadow-lg"
         >
-          <Link href="/zayavky" className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm text-zinc-200 hover:bg-white/[0.06]">
-            Заявки покупців
-          </Link>
-          <Link href="/zapchastyny" className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm text-zinc-200 hover:bg-white/[0.06]">
+          <Link href="/zapchastyny" className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium text-[#14263B] hover:bg-[#F5F7FA]">
             Каталог запчастин
+          </Link>
+          <Link href="/zayavky" className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium text-[#14263B] hover:bg-[#F5F7FA]">
+            Біржа заявок
+          </Link>
+          <Link href="/sto/kyiv" className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium text-[#14263B] hover:bg-[#F5F7FA]">
+            СТО за містами
           </Link>
           <Link
             href="/dlia-biznesu"
             onClick={() => trackEvent("seller_cta_click", { location: "mobile_menu" })}
-            className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm text-zinc-200 hover:bg-white/[0.06]"
+            className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium text-[#14263B] hover:bg-[#F5F7FA]"
           >
-            Продавцям
+            Для бізнесу
           </Link>
-          <Link href="/blog" className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm text-zinc-200 hover:bg-white/[0.06]">
+          <Link href="/blog" className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium text-[#14263B] hover:bg-[#F5F7FA]">
             Блог
           </Link>
-          <div className="pt-2 mt-2 border-t border-white/10">
-            <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <div className="pt-2 mt-2 border-t border-[#E2E8F0]">
+            <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
               Інструменти
             </div>
             {toolLinks.map((t) => (
@@ -173,16 +183,16 @@ export default function Header() {
                 key={t.href}
                 href={t.href}
                 onClick={() => trackEvent("tool_click", { tool: t.href, location: "mobile_menu" })}
-                className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm text-zinc-300 hover:bg-white/[0.06]"
+                className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm text-[#14263B] hover:bg-[#F5F7FA]"
               >
                 {t.label}
               </Link>
             ))}
           </div>
-          <div className="pt-2 mt-2 border-t border-white/10">
+          <div className="pt-2 mt-2 border-t border-[#E2E8F0]">
             <Link
               href="/auth"
-              className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-medium text-[#C6FF3D] hover:bg-white/[0.06]"
+              className="block px-3 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold text-[#168FE0] hover:bg-[#F5F7FA]"
             >
               Увійти / Кабінет
             </Link>

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { cities } from "@/lib/data";
 
 const field =
-  "w-full bg-white/[0.06] border rounded-xl px-4 py-3 text-sm outline-none focus:border-[#C6FF3D]/70 transition";
+  "w-full bg-[#F5F7FA] border rounded-xl px-4 py-3 text-sm outline-none focus:border-[#168FE0]/70 transition";
 
 export default function AuthForm({ initialMode = "login", initialRole = "buyer" }: { initialMode?: "login" | "register"; initialRole?: "buyer" | "supplier" }) {
   const router = useRouter();
@@ -43,13 +43,13 @@ export default function AuthForm({ initialMode = "login", initialRole = "buyer" 
   }
 
   return (
-    <div className="bg-white/[0.04] border rounded-3xl p-6 space-y-5">
-      <div className="grid grid-cols-2 bg-white/[0.05] p-1 rounded-2xl text-sm">
+    <div className="bg-white border rounded-3xl p-6 space-y-5">
+      <div className="grid grid-cols-2 bg-[#F5F7FA] p-1 rounded-2xl text-sm">
         <button
           type="button"
           onClick={() => { setMode("login"); setError(""); }}
           className={`py-2.5 rounded-xl font-semibold transition ${
-            mode === "login" ? "bg-[#C6FF3D] text-black" : "text-zinc-400 hover:text-white"
+            mode === "login" ? "bg-[#168FE0] text-white" : "text-[#64748B] hover:text-[#101C2C]"
           }`}
         >
           Вхід
@@ -58,7 +58,7 @@ export default function AuthForm({ initialMode = "login", initialRole = "buyer" 
           type="button"
           onClick={() => { setMode("register"); setError(""); }}
           className={`py-2.5 rounded-xl font-semibold transition ${
-            mode === "register" ? "bg-[#C6FF3D] text-black" : "text-zinc-400 hover:text-white"
+            mode === "register" ? "bg-[#168FE0] text-white" : "text-[#64748B] hover:text-[#101C2C]"
           }`}
         >
           Реєстрація
@@ -74,8 +74,8 @@ export default function AuthForm({ initialMode = "login", initialRole = "buyer" 
                 onClick={() => setRole("buyer")}
                 className={`p-3 rounded-2xl border text-left transition ${
                   role === "buyer"
-                    ? "border-[#C6FF3D] bg-[#C6FF3D]/10 text-white"
-                    : "border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white"
+                    ? "border-[#168FE0] bg-[#168FE0]/10 text-white"
+                    : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#101C2C]"
                 }`}
               >
                 <div className="font-semibold">🚗 Я клієнт</div>
@@ -86,8 +86,8 @@ export default function AuthForm({ initialMode = "login", initialRole = "buyer" 
                 onClick={() => setRole("supplier")}
                 className={`p-3 rounded-2xl border text-left transition ${
                   role === "supplier"
-                    ? "border-[#C6FF3D] bg-[#C6FF3D]/10 text-white"
-                    : "border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white"
+                    ? "border-[#168FE0] bg-[#168FE0]/10 text-white"
+                    : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#101C2C]"
                 }`}
               >
                 <div className="font-semibold">🏢 Я постачальник</div>
@@ -139,11 +139,11 @@ export default function AuthForm({ initialMode = "login", initialRole = "buyer" 
           className={field}
         />
 
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-xs text-[#EF4444]">{error}</p>}
 
         <button
           disabled={loading}
-          className="w-full bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black font-semibold rounded-xl py-3 transition"
+          className="w-full bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white font-semibold rounded-xl py-3 transition"
         >
           {loading
             ? "Зачекайте…"

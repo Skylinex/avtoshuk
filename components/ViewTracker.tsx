@@ -30,7 +30,7 @@ export default function ViewTracker({ slug, initialViews }: { slug: string; init
   }, [slug]);
 
   return (
-    <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
+    <span className="inline-flex items-center gap-1 text-xs text-[#64748B]">
       👁 {views.toLocaleString("uk-UA")} переглядів
     </span>
   );

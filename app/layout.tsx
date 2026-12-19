@@ -1,50 +1,62 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { SITE, cities } from "@/lib/data";
 import Header from "@/components/Header";
+import MobileBottomNav from "@/components/MobileBottomNav";
 import Logo from "@/components/Logo";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter" });
+const manrope = Manrope({ subsets: ["latin", "cyrillic"], variable: "--font-manrope" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name} — підбір запчастин за VIN, помилки OBD-II та заявки продавцям`, template: `%s | ${SITE.name}` },
+  title: {
+    default: `${SITE.name} — біржа заявок на автозапчастини, підбір за VIN та OBD-II`,
+    template: `%s | ${SITE.name}`,
+  },
   description:
-    "Залиште 1 заявку на запчастину й отримайте ціни від продавців і розборок України. Безкоштовний декодер VIN, розшифровка помилок OBD-II і калькулятор ТО.",
+    "Залиште 1 заявку на запчастину й отримайте ціни від магазинів і розборок України. Безкоштовний декодер VIN, розшифровка помилок OBD-II і калькулятор ТО.",
   openGraph: { siteName: SITE.name, locale: "uk_UA", type: "website" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uk" className={inter.variable}>
-      <body className="min-h-screen flex flex-col glow-bg bg-no-repeat">
+    <html lang="uk" className={`${inter.variable} ${manrope.variable}`}>
+      <body className="min-h-screen flex flex-col glow-bg bg-no-repeat text-[#14263B]">
         <Header />
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-5">{children}</main>
-        <footer className="border-t mt-8">
-          <div className="max-w-6xl mx-auto px-4 py-7 text-sm text-zinc-400 grid gap-6 md:grid-cols-3">
-            <div>
-              <div className="mb-2"><Logo compact /></div>
-              <p>Підбір запчастин за VIN, розшифровка помилок OBD-II і прямі заявки продавцям України.</p>
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 pb-24 lg:pb-8">
+          {children}
+        </main>
+        <footer className="bg-[#101C2C] text-slate-300 mt-10 pb-20 lg:pb-0">
+          <div className="max-w-6xl mx-auto px-4 py-10 text-sm grid gap-8 md:grid-cols-4">
+            <div className="md:col-span-2 space-y-3">
+              <Logo compact inverted />
+              <p className="text-slate-400 max-w-sm leading-relaxed">
+                Українська біржа заявок на автозапчастини, підбір за VIN, розшифровка помилок OBD-II та калькулятор ТО.
+              </p>
             </div>
             <div>
-              <div className="font-semibold text-white mb-2">Інструменти</div>
-              <ul className="space-y-1">
-                <li><Link className="hover:text-white" href="/zapyt">Заявка на запчастину</Link></li>
-                <li><Link className="hover:text-white" href="/blog">Блог і лайфхаки</Link></li>
-                <li><Link className="hover:text-white" href="/instrumenty/vin">Безкоштовний VIN-декодер</Link></li>
-                <li><Link className="hover:text-white" href="/pomylky">Коди помилок OBD-II</Link></li>
-                <li><Link className="hover:text-white" href="/instrumenty/to">Калькулятор ТО</Link></li>
+              <div className="font-semibold text-white mb-3">Сервіс</div>
+              <ul className="space-y-2 text-slate-400">
+                <li><Link className="hover:text-white transition" href="/zapyt">Створити заявку</Link></li>
+                <li><Link className="hover:text-white transition" href="/zayavky">Біржа заявок</Link></li>
+                <li><Link className="hover:text-white transition" href="/zapchastyny">Каталог запчастин</Link></li>
+                <li><Link className="hover:text-white transition" href="/blog">Блог і лайфхаки</Link></li>
+                <li><Link className="hover:text-white transition" href="/instrumenty/vin">VIN-декодер</Link></li>
+                <li><Link className="hover:text-white transition" href="/pomylky">Помилки OBD-II</Link></li>
+                <li><Link className="hover:text-white transition" href="/instrumenty/to">Калькулятор ТО</Link></li>
               </ul>
             </div>
             <div>
-              <div className="font-semibold text-white mb-2">СТО й партнери</div>
-              <ul className="space-y-1">
-                <li><Link className="hover:text-white" href="/dlia-biznesu">Отримувати заявки (для бізнесу)</Link></li>
-                {cities.slice(0, 3).map((c) => (
+              <div className="font-semibold text-white mb-3">Бізнес і міста</div>
+              <ul className="space-y-2 text-slate-400">
+                <li><Link className="hover:text-white transition" href="/dlia-biznesu">Для постачальників</Link></li>
+                <li><Link className="hover:text-white transition" href="/auth?mode=register&role=supplier">Реєстрація продавця</Link></li>
+                {cities.slice(0, 4).map((c) => (
                   <li key={c.slug}>
-                    <Link className="hover:text-white" href={`/sto/${c.slug}`}>
+                    <Link className="hover:text-white transition" href={`/sto/${c.slug}`}>
                       СТО {c.in}
                     </Link>
                   </li>
@@ -52,12 +64,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </ul>
             </div>
           </div>
-          <div className="text-center text-xs text-zinc-600 pb-8 flex flex-wrap justify-center gap-3">
-            <span>© {new Date().getFullYear()} Автошук · Зроблено в Україні 🇺🇦</span>
-            <Link href="/privacy" className="hover:text-zinc-300 underline">Політика конфіденційності</Link>
-            <Link href="/terms" className="hover:text-zinc-300 underline">Умови використання</Link>
+          <div className="border-t border-white/10">
+            <div className="max-w-6xl mx-auto px-4 py-5 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-3">
+              <span>© {new Date().getFullYear()} Автошук · Зроблено в Україні 🇺🇦</span>
+              <div className="flex flex-wrap gap-4">
+                <Link href="/privacy" className="hover:text-white transition">Політика конфіденційності</Link>
+                <Link href="/terms" className="hover:text-white transition">Умови використання</Link>
+              </div>
+            </div>
           </div>
         </footer>
+        <MobileBottomNav />
       </body>
     </html>
   );

@@ -5,7 +5,7 @@ import { brands, cities } from "@/lib/data";
 import { trackEvent } from "@/lib/analytics";
 
 const field =
-  "w-full min-h-[44px] bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#C6FF3D]/70 focus-visible:outline-2 focus-visible:outline-[#C6FF3D]/40 transition";
+  "w-full min-h-[44px] bg-[#F5F7FA] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#168FE0]/70 focus-visible:outline-2 focus-visible:outline-[#168FE0]/40 transition";
 
 const currentYear = new Date().getFullYear();
 const YEARS = Array.from({ length: currentYear - 1989 }, (_, i) => String(currentYear - i));
@@ -143,28 +143,28 @@ export default function LeadForm({
     return (
       <div
         id={id}
-        className="bg-[#C6FF3D]/10 border border-[#C6FF3D]/40 rounded-2xl p-5 space-y-3"
+        className="bg-[#168FE0]/10 border border-[#168FE0]/40 rounded-2xl p-5 space-y-3"
         role="status"
         aria-live="polite"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-bold text-base text-[#C6FF3D]">
+          <div className="font-bold text-base text-[#168FE0]">
             ✓ Заявку створено{createdId ? ` · № ${createdId}` : ""}
           </div>
-          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">
+          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#16B887]/12 text-[#0E8763]">
             Очікує пропозицій
           </span>
         </div>
-        <p className="text-xs text-zinc-200 leading-relaxed">{msg}</p>
-        <ul className="text-xs text-zinc-400 space-y-1">
-          <li>• <span className="text-zinc-200">Наступний крок:</span> продавці надсилають ціни, стан і гарантію в коментарях.</li>
-          <li>• <span className="text-zinc-200">Порада:</span> порівнюйте не лише ціну, а й гарантію та умови перевірки на пошті.</li>
+        <p className="text-xs text-[#1E293B] leading-relaxed">{msg}</p>
+        <ul className="text-xs text-[#64748B] space-y-1">
+          <li>• <span className="text-[#1E293B]">Наступний крок:</span> продавці надсилають ціни, стан і гарантію в коментарях.</li>
+          <li>• <span className="text-[#1E293B]">Порада:</span> порівнюйте не лише ціну, а й гарантію та умови перевірки на пошті.</li>
         </ul>
         <div className="flex flex-wrap gap-2 pt-1">
           {requestUrl && (
             <Link
               href={requestUrl}
-              className="inline-flex items-center min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black font-semibold text-xs px-4 py-2 rounded-xl transition"
+              className="inline-flex items-center min-h-[44px] bg-[#168FE0] hover:bg-[#0f7cc7] text-white font-semibold text-xs px-4 py-2 rounded-xl transition"
             >
               Переглянути заявку →
             </Link>
@@ -175,7 +175,7 @@ export default function LeadForm({
               startedRef.current = false;
               setStatus("idle");
             }}
-            className="min-h-[44px] text-xs text-zinc-400 underline hover:text-white px-2 py-2"
+            className="min-h-[44px] text-xs text-[#64748B] underline hover:text-[#101C2C] px-2 py-2"
           >
             Створити ще одну
           </button>
@@ -189,7 +189,7 @@ export default function LeadForm({
       id={id}
       onSubmit={submit}
       onFocusCapture={markStarted}
-      className={`bg-white/[0.04] border border-white/10 rounded-2xl ${compact ? "p-4 sm:p-5 space-y-2.5" : "p-5 space-y-3"}`}
+      className={`bg-white border border-[#E2E8F0] rounded-2xl ${compact ? "p-4 sm:p-5 space-y-2.5" : "p-5 space-y-3"}`}
     >
       {kind === "partner" ? (
         <>
@@ -228,7 +228,7 @@ export default function LeadForm({
             />
             <button
               disabled={status === "sending"}
-              className="min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
+              className="min-h-[44px] bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
             >
               {status === "sending" ? "Надсилаємо…" : "Підключитись"}
             </button>
@@ -237,17 +237,17 @@ export default function LeadForm({
       ) : (
         <>
           <div className="flex items-center justify-between gap-2 pb-0.5">
-            <span className="text-sm font-semibold text-white">
+            <span className="text-sm font-semibold text-[#101C2C]">
               {compact ? "Швидка заявка" : "Дані заявки"}
             </span>
-            <span className="text-[11px] font-medium text-[#C6FF3D]">
+            <span className="text-[11px] font-medium text-[#168FE0]">
               Крок {step} з 2 · {step === 1 ? "авто і деталь" : "контакт"}
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-1.5" aria-hidden="true">
-            <div className="h-1 rounded-full bg-[#C6FF3D]" />
-            <div className={`h-1 rounded-full transition ${step === 2 ? "bg-[#C6FF3D]" : "bg-white/15"}`} />
+            <div className="h-1 rounded-full bg-[#168FE0]" />
+            <div className={`h-1 rounded-full transition ${step === 2 ? "bg-[#168FE0]" : "bg-[#E2E8F0]"}`} />
           </div>
 
           {step === 1 ? (
@@ -314,7 +314,7 @@ export default function LeadForm({
                   <button
                     type="button"
                     onClick={() => setManualCar(true)}
-                    className="text-[11px] text-zinc-400 hover:text-[#C6FF3D] underline transition"
+                    className="text-[11px] text-[#64748B] hover:text-[#168FE0] underline transition"
                   >
                     Не знайшли марку чи модель? Ввести вручну
                   </button>
@@ -332,7 +332,7 @@ export default function LeadForm({
                   <button
                     type="button"
                     onClick={() => setManualCar(false)}
-                    className="text-[11px] text-zinc-400 hover:text-[#C6FF3D] underline transition"
+                    className="text-[11px] text-[#64748B] hover:text-[#168FE0] underline transition"
                   >
                     Обрати зі списку марок
                   </button>
@@ -354,14 +354,14 @@ export default function LeadForm({
                     onClick={() => {
                       if (!part) setPart("Не знаю точну назву — опишу проблему: ");
                     }}
-                    className="text-zinc-400 hover:text-[#C6FF3D] underline transition py-0.5"
+                    className="text-[#64748B] hover:text-[#168FE0] underline transition py-0.5"
                   >
                     Не знаю точну назву деталі
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowMore((v) => !v)}
-                    className="text-[#C6FF3D] hover:underline py-0.5"
+                    className="text-[#168FE0] hover:underline py-0.5"
                   >
                     {showMore ? "Сховати деталі ▲" : "Уточнити стан / бюджет ▼"}
                   </button>
@@ -378,7 +378,7 @@ export default function LeadForm({
               />
 
               {showMore && (
-                <div className="grid gap-2 sm:grid-cols-3 pt-2 border-t border-white/[0.07]">
+                <div className="grid gap-2 sm:grid-cols-3 pt-2 border-t border-[#E2E8F0]">
                   <select
                     aria-label="Бажаний стан запчастини"
                     value={conditionPref}
@@ -412,17 +412,17 @@ export default function LeadForm({
 
               <button
                 type="submit"
-                className="w-full min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold rounded-xl py-2.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6FF3D]"
+                className="w-full min-h-[44px] bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold rounded-xl py-2.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168FE0]"
               >
                 Далі — вказати контакт →
               </button>
             </>
           ) : (
             <>
-              <div className="bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <div className="bg-white border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                 <div className="min-w-0">
-                  <div className="font-semibold text-white truncate">{part}</div>
-                  <div className="text-zinc-400 truncate">
+                  <div className="font-semibold text-[#101C2C] truncate">{part}</div>
+                  <div className="text-[#64748B] truncate">
                     {composedCar()}
                     {vin.trim() ? ` · VIN ${vin.trim()}` : ""}
                   </div>
@@ -430,7 +430,7 @@ export default function LeadForm({
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="text-[#C6FF3D] hover:underline shrink-0"
+                  className="text-[#168FE0] hover:underline shrink-0"
                 >
                   Змінити
                 </button>
@@ -453,7 +453,7 @@ export default function LeadForm({
                 />
               </div>
 
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
+              <p className="text-[11px] text-[#64748B] leading-relaxed">
                 Ваш контакт побачать продавці, які відповідають на заявку, щоб запропонувати ціну та наявність.
               </p>
 
@@ -461,14 +461,14 @@ export default function LeadForm({
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="min-h-[44px] border border-white/15 hover:border-white/30 text-zinc-300 hover:text-white text-sm font-medium rounded-xl px-4 transition"
+                  className="min-h-[44px] border border-[#CBD5E1] hover:border-[#94A3B8] text-[#334155] hover:text-[#101C2C] text-sm font-medium rounded-xl px-4 transition"
                 >
                   ← Назад
                 </button>
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="flex-1 min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl py-2.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6FF3D]"
+                  className="flex-1 min-h-[44px] bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white text-sm font-semibold rounded-xl py-2.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168FE0]"
                 >
                   {status === "sending" ? "Публікуємо…" : "Надіслати заявку →"}
                 </button>
@@ -479,11 +479,11 @@ export default function LeadForm({
       )}
 
       {status === "error" && (
-        <p className="text-xs text-red-400" role="alert">
+        <p className="text-xs text-[#EF4444]" role="alert">
           {msg}
         </p>
       )}
-      <p className="text-[11px] text-zinc-500">
+      <p className="text-[11px] text-[#64748B]">
         {kind === "partner"
           ? "Зараз усі заявки та контакти відкриті безкоштовно для перших партнерів."
           : "Безкоштовно · Без реєстрації · Без зобовʼязань купувати."}

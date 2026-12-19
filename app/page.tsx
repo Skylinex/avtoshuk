@@ -7,7 +7,7 @@ import TrackedLink from "@/components/TrackedLink";
 
 export const dynamic = "force-dynamic";
 
-const panel = "bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-5";
+const panel = "bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5";
 
 function formatShortDate(iso: string) {
   const d = new Date(iso);
@@ -202,18 +202,18 @@ export default async function Home() {
       {/* 1. Hero Section with QuickRequestForm */}
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] items-center pt-1 sm:pt-3">
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 text-xs bg-[#C6FF3D]/12 text-[#C6FF3D] border border-[#C6FF3D]/25 rounded-full px-3 py-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C6FF3D]" />
+          <div className="inline-flex items-center gap-2 text-xs bg-[#168FE0]/12 text-[#168FE0] border border-[#168FE0]/25 rounded-full px-3 py-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#168FE0]" />
             Біржа заявок · Україна
           </div>
 
           <h1 className="text-[28px] sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-[1.1]">
             Знайди потрібну автозапчастину.{" "}
-            <span className="text-[#C6FF3D]">Порівняй пропозиції.</span>{" "}
+            <span className="text-[#168FE0]">Порівняй пропозиції.</span>{" "}
             Заощаджуй.
           </h1>
 
-          <p className="text-zinc-400 text-sm sm:text-base max-w-xl leading-relaxed">
+          <p className="text-[#64748B] text-sm sm:text-base max-w-xl leading-relaxed">
             Одна заявка — пропозиції від магазинів, автошротів та постачальників з усієї України. Безкоштовно для покупців.
           </p>
 
@@ -222,7 +222,7 @@ export default async function Home() {
               href="#quick-request"
               eventName="hero_cta_click"
               eventParams={{ location: "hero_primary" }}
-              className="inline-flex items-center justify-center min-h-[44px] text-sm font-semibold px-5 py-2.5 rounded-xl bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6FF3D]"
+              className="inline-flex items-center justify-center min-h-[44px] text-sm font-semibold px-5 py-2.5 rounded-xl bg-[#168FE0] hover:bg-[#0f7cc7] text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168FE0]"
             >
               Знайти запчастину
             </TrackedLink>
@@ -230,26 +230,26 @@ export default async function Home() {
               href="/auth?mode=register&role=supplier"
               eventName="seller_cta_click"
               eventParams={{ location: "hero_secondary" }}
-              className="inline-flex items-center justify-center min-h-[44px] text-sm font-medium px-5 py-2.5 rounded-xl border border-white/15 hover:border-[#C6FF3D]/60 text-zinc-200 hover:text-white transition focus-visible:outline-2 focus-visible:outline-[#C6FF3D]"
+              className="inline-flex items-center justify-center min-h-[44px] text-sm font-medium px-5 py-2.5 rounded-xl border border-[#CBD5E1] hover:border-[#168FE0]/60 text-[#1E293B] hover:text-[#101C2C] transition focus-visible:outline-2 focus-visible:outline-[#168FE0]"
             >
               Я продавець
             </TrackedLink>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-zinc-400">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-[#64748B]">
             <span>
-              <strong className="text-white font-semibold">{realRequests.length}</strong>{" "}
+              <strong className="text-[#101C2C] font-semibold">{realRequests.length}</strong>{" "}
               {realRequests.length === 1 ? "реальна заявка" : "реальних заявок"}
             </span>
             <span>
-              <strong className="text-[#C6FF3D] font-semibold">{realOffers}</strong>{" "}
+              <strong className="text-[#168FE0] font-semibold">{realOffers}</strong>{" "}
               пропозицій
             </span>
             <span>
-              <strong className="text-white font-semibold">0%</strong> комісії
+              <strong className="text-[#101C2C] font-semibold">0%</strong> комісії
             </span>
             {demoCount > 0 && (
-              <span className="text-zinc-500">
+              <span className="text-[#64748B]">
                 (+ {demoCount} прикладів у стрічці)
               </span>
             )}
@@ -266,15 +266,15 @@ export default async function Home() {
           {benefits.map((b) => (
             <div
               key={b.title}
-              className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 flex flex-col gap-2"
+              className="bg-white border border-[#E2E8F0] rounded-2xl p-4 flex flex-col gap-2"
             >
-              <div className="w-9 h-9 rounded-xl bg-[#C6FF3D]/12 text-[#C6FF3D] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#168FE0]/12 text-[#168FE0] flex items-center justify-center shrink-0">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {b.icon}
                 </svg>
               </div>
-              <div className="text-sm font-bold text-white">{b.title}</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">{b.desc}</p>
+              <div className="text-sm font-bold text-[#101C2C]">{b.title}</div>
+              <p className="text-xs text-[#64748B] leading-relaxed">{b.desc}</p>
             </div>
           ))}
         </div>
@@ -283,7 +283,7 @@ export default async function Home() {
       {/* 3. How It Works (4 steps) */}
       <section aria-labelledby="how-heading" className="space-y-4">
         <div className="flex items-end justify-between gap-3">
-          <h2 id="how-heading" className="text-xl sm:text-2xl font-bold text-white">
+          <h2 id="how-heading" className="text-xl sm:text-2xl font-bold text-[#101C2C]">
             Як працює сервіс
           </h2>
         </div>
@@ -291,18 +291,18 @@ export default async function Home() {
           {steps.map((s) => (
             <div
               key={s.num}
-              className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 space-y-2.5"
+              className="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-2.5"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#C6FF3D] text-black text-sm font-extrabold">
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#168FE0] text-white text-sm font-extrabold">
                   {s.num}
                 </span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-500" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-[#64748B]" aria-hidden="true">
                   {s.icon}
                 </svg>
               </div>
-              <div className="text-sm font-bold text-white">{s.title}</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">{s.desc}</p>
+              <div className="text-sm font-bold text-[#101C2C]">{s.title}</div>
+              <p className="text-xs text-[#64748B] leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>
@@ -312,26 +312,26 @@ export default async function Home() {
       <section aria-labelledby="recent-heading" className={panel}>
         <div className="flex items-center justify-between gap-3 mb-4">
           <div>
-            <h2 id="recent-heading" className="text-lg sm:text-xl font-bold text-white">
+            <h2 id="recent-heading" className="text-lg sm:text-xl font-bold text-[#101C2C]">
               Свіжі заявки покупців
             </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-[#64748B] mt-0.5">
               Актуальні запити з бази даних. Позначка «Приклад» означає демонстраційну заявку.
             </p>
           </div>
-          <Link href="/zayavky" className="text-xs font-medium text-[#C6FF3D] hover:underline whitespace-nowrap shrink-0">
+          <Link href="/zayavky" className="text-xs font-medium text-[#168FE0] hover:underline whitespace-nowrap shrink-0">
             Усі заявки →
           </Link>
         </div>
 
         {latestRequests.length === 0 ? (
-          <div className="border border-dashed border-white/15 rounded-2xl p-6 text-center space-y-3">
-            <p className="text-sm text-zinc-300">
+          <div className="border border-dashed border-[#CBD5E1] rounded-2xl p-6 text-center space-y-3">
+            <p className="text-sm text-[#334155]">
               Поки що немає нових заявок. Будьте першим — опишіть, яку запчастину шукаєте.
             </p>
             <Link
               href="/zapyt"
-              className="inline-flex items-center min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-5 py-2 rounded-xl transition"
+              className="inline-flex items-center min-h-[44px] bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold px-5 py-2 rounded-xl transition"
             >
               Створити заявку
             </Link>
@@ -344,25 +344,25 @@ export default async function Home() {
                 <Link
                   key={r.id}
                   href={`/zayavky/${r.id}`}
-                  className="bg-white/[0.02] border border-white/10 rounded-xl p-3.5 hover:border-[#C6FF3D]/50 transition flex flex-col gap-2 min-w-0"
+                  className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 hover:border-[#168FE0]/50 transition flex flex-col gap-2 min-w-0"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="text-sm font-semibold text-white line-clamp-2 min-w-0">
+                    <div className="text-sm font-semibold text-[#101C2C] line-clamp-2 min-w-0">
                       {r.part}
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {r.isDemo && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-500/25">
                           Приклад
                         </span>
                       )}
                       <span
                         className={`text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap ${
                           r.status === "closed"
-                            ? "bg-white/10 text-zinc-400"
+                            ? "bg-[#F1F5F9] text-[#64748B]"
                             : r.offers.length > 0
-                              ? "bg-emerald-500/15 text-emerald-300"
-                              : "bg-sky-500/15 text-sky-300"
+                              ? "bg-[#16B887]/12 text-[#0E8763]"
+                              : "bg-[#168FE0]/12 text-[#0f7cc7]"
                         }`}
                       >
                         {r.status === "closed"
@@ -373,15 +373,15 @@ export default async function Home() {
                       </span>
                     </div>
                   </div>
-                  <div className="text-xs text-zinc-400 truncate">
+                  <div className="text-xs text-[#64748B] truncate">
                     {r.car}
                   </div>
-                  <div className="flex items-center justify-between gap-2 text-xs pt-1 border-t border-white/[0.06]">
-                    <div className="text-zinc-500 truncate">
+                  <div className="flex items-center justify-between gap-2 text-xs pt-1 border-t border-[#E2E8F0]">
+                    <div className="text-[#64748B] truncate">
                       {r.city} · {formatShortDate(r.createdAt)}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-zinc-400">
+                      <span className="text-[#64748B]">
                         {r.offers.length === 0
                           ? "0 відповідей"
                           : r.offers.length === 1
@@ -389,7 +389,7 @@ export default async function Home() {
                             : `${r.offers.length} продавці`}
                       </span>
                       {best !== null && (
-                        <span className="font-bold text-[#C6FF3D] whitespace-nowrap">
+                        <span className="font-bold text-[#168FE0] whitespace-nowrap">
                           від {best.toLocaleString("uk-UA")} ₴
                         </span>
                       )}
@@ -405,10 +405,10 @@ export default async function Home() {
       {/* 5. Popular Part Categories (6 cards) */}
       <section aria-labelledby="categories-heading" className="space-y-4">
         <div className="flex items-end justify-between gap-3">
-          <h2 id="categories-heading" className="text-xl sm:text-2xl font-bold text-white">
+          <h2 id="categories-heading" className="text-xl sm:text-2xl font-bold text-[#101C2C]">
             Популярні категорії запчастин
           </h2>
-          <Link href="/zapchastyny" className="text-xs text-[#C6FF3D] hover:underline whitespace-nowrap shrink-0">
+          <Link href="/zapchastyny" className="text-xs text-[#168FE0] hover:underline whitespace-nowrap shrink-0">
             Каталог марок →
           </Link>
         </div>
@@ -419,31 +419,31 @@ export default async function Home() {
               href={`/zapyt?part=${encodeURIComponent(cat.query)}`}
               eventName="category_click"
               eventParams={{ category: cat.name }}
-              className="bg-white/[0.03] border border-white/10 hover:border-[#C6FF3D]/60 rounded-2xl p-4 transition flex flex-col gap-2 min-w-0"
+              className="bg-white border border-[#E2E8F0] hover:border-[#168FE0]/60 rounded-2xl p-4 transition flex flex-col gap-2 min-w-0"
             >
-              <div className="w-10 h-10 rounded-xl bg-white/[0.06] text-[#C6FF3D] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#F5F7FA] text-[#168FE0] flex items-center justify-center shrink-0">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {cat.icon}
                 </svg>
               </div>
-              <div className="text-sm font-bold text-white">{cat.name}</div>
-              <p className="text-xs text-zinc-400 leading-relaxed">{cat.desc}</p>
+              <div className="text-sm font-bold text-[#101C2C]">{cat.name}</div>
+              <p className="text-xs text-[#64748B] leading-relaxed">{cat.desc}</p>
             </TrackedLink>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="text-xs text-zinc-500 mr-1">Марки:</span>
+          <span className="text-xs text-[#64748B] mr-1">Марки:</span>
           {brands.slice(0, 12).map((b) => (
             <Link
               key={b.slug}
               href={`/zapchastyny/${b.slug}`}
-              className="px-2.5 py-1 bg-white/[0.04] border border-white/10 hover:border-[#C6FF3D]/50 rounded-lg text-xs text-zinc-300 hover:text-white transition"
+              className="px-2.5 py-1 bg-white border border-[#E2E8F0] hover:border-[#168FE0]/50 rounded-lg text-xs text-[#334155] hover:text-[#101C2C] transition"
             >
               {b.name}
             </Link>
           ))}
-          <Link href="/zapchastyny" className="px-2.5 py-1 text-xs text-[#C6FF3D] hover:underline">
+          <Link href="/zapchastyny" className="px-2.5 py-1 text-xs text-[#168FE0] hover:underline">
             Усі {brands.length} →
           </Link>
         </div>
@@ -452,62 +452,62 @@ export default async function Home() {
       {/* 6. Driver Tools (3 secondary cards) */}
       <section aria-labelledby="tools-heading" className={panel}>
         <div className="flex items-center justify-between mb-3">
-          <h2 id="tools-heading" className="text-lg font-bold text-zinc-200">
+          <h2 id="tools-heading" className="text-lg font-bold text-[#1E293B]">
             Інструменти автомобіліста
           </h2>
-          <span className="text-[11px] text-zinc-500">Допоміжні сервіси</span>
+          <span className="text-[11px] text-[#64748B]">Допоміжні сервіси</span>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           <TrackedLink
             href="/instrumenty/vin"
             eventName="tool_click"
             eventParams={{ tool: "vin_decoder", location: "home" }}
-            className="bg-white/[0.02] border border-white/10 rounded-xl p-4 hover:border-[#C6FF3D]/50 transition flex items-start justify-between gap-3"
+            className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 hover:border-[#168FE0]/50 transition flex items-start justify-between gap-3"
           >
             <div>
-              <div className="text-sm font-semibold text-white">VIN-декодер</div>
-              <p className="text-xs text-zinc-400 mt-1">
+              <div className="text-sm font-semibold text-[#101C2C]">VIN-декодер</div>
+              <p className="text-xs text-[#64748B] mt-1">
                 Дізнайся основні характеристики автомобіля за VIN.
               </p>
             </div>
-            <span className="text-[#C6FF3D] text-sm shrink-0">→</span>
+            <span className="text-[#168FE0] text-sm shrink-0">→</span>
           </TrackedLink>
           <TrackedLink
             href="/pomylky"
             eventName="tool_click"
             eventParams={{ tool: "obd2", location: "home" }}
-            className="bg-white/[0.02] border border-white/10 rounded-xl p-4 hover:border-[#C6FF3D]/50 transition flex items-start justify-between gap-3"
+            className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 hover:border-[#168FE0]/50 transition flex items-start justify-between gap-3"
           >
             <div>
-              <div className="text-sm font-semibold text-white">OBD-II довідник</div>
-              <p className="text-xs text-zinc-400 mt-1">
+              <div className="text-sm font-semibold text-[#101C2C]">OBD-II довідник</div>
+              <p className="text-xs text-[#64748B] mt-1">
                 Розшифруй код помилки та дізнайся про можливі причини.
               </p>
             </div>
-            <span className="text-[#C6FF3D] text-sm shrink-0">→</span>
+            <span className="text-[#168FE0] text-sm shrink-0">→</span>
           </TrackedLink>
           <TrackedLink
             href="/instrumenty/to"
             eventName="tool_click"
             eventParams={{ tool: "to_calculator", location: "home" }}
-            className="bg-white/[0.02] border border-white/10 rounded-xl p-4 hover:border-[#C6FF3D]/50 transition flex items-start justify-between gap-3"
+            className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 hover:border-[#168FE0]/50 transition flex items-start justify-between gap-3"
           >
             <div>
-              <div className="text-sm font-semibold text-white">Калькулятор ТО</div>
-              <p className="text-xs text-zinc-400 mt-1">
+              <div className="text-sm font-semibold text-[#101C2C]">Калькулятор ТО</div>
+              <p className="text-xs text-[#64748B] mt-1">
                 Склади план обслуговування автомобіля.
               </p>
             </div>
-            <span className="text-[#C6FF3D] text-sm shrink-0">→</span>
+            <span className="text-[#168FE0] text-sm shrink-0">→</span>
           </TrackedLink>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-3 border-t border-white/[0.07]">
-          <span className="text-[11px] text-zinc-500 mr-1">Часті коди:</span>
+        <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-3 border-t border-[#E2E8F0]">
+          <span className="text-[11px] text-[#64748B] mr-1">Часті коди:</span>
           {obdCodes.slice(0, 8).map((c) => (
             <Link
               key={c.code}
               href={`/pomylky/${c.code.toLowerCase()}`}
-              className="px-2 py-0.5 bg-white/[0.05] hover:bg-[#C6FF3D] hover:text-black rounded-md text-[11px] font-mono text-zinc-300 transition"
+              className="px-2 py-0.5 bg-[#F5F7FA] hover:bg-[#168FE0] hover:text-white rounded-md text-[11px] font-mono text-[#334155] transition"
             >
               {c.code}
             </Link>
@@ -516,12 +516,12 @@ export default async function Home() {
       </section>
 
       {/* 7. Sellers Section */}
-      <section className="bg-[#C6FF3D] text-black rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="bg-[#101C2C] text-white rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1 max-w-2xl">
-          <h2 className="text-lg sm:text-xl font-extrabold leading-snug">
+          <h2 className="text-lg sm:text-xl font-extrabold leading-snug text-white">
             Продаєш автозапчастини? Знаходь нових клієнтів разом з Автошуком.
           </h2>
-          <p className="text-sm opacity-80">
+          <p className="text-sm text-slate-300">
             Отримуй заявки від покупців, пропонуй свої запчастини та розвивай бізнес на автомобільному маркетплейсі.
           </p>
         </div>
@@ -529,7 +529,7 @@ export default async function Home() {
           href="/auth?mode=register&role=supplier"
           eventName="seller_cta_click"
           eventParams={{ location: "sellers_section" }}
-          className="inline-flex items-center justify-center min-h-[44px] bg-black text-white hover:bg-zinc-900 text-sm font-semibold px-5 py-2.5 rounded-xl whitespace-nowrap transition shrink-0"
+          className="inline-flex items-center justify-center min-h-[44px] bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold px-5 py-2.5 rounded-[10px] whitespace-nowrap transition shrink-0"
         >
           Стати продавцем →
         </TrackedLink>
@@ -537,22 +537,22 @@ export default async function Home() {
 
       {/* 8. FAQ Section */}
       <section aria-labelledby="faq-heading" className="space-y-3">
-        <h2 id="faq-heading" className="text-xl sm:text-2xl font-bold text-white">
+        <h2 id="faq-heading" className="text-xl sm:text-2xl font-bold text-[#101C2C]">
           Поширені запитання
         </h2>
         <div className="grid gap-2.5 md:grid-cols-2">
           {faqs.map((item) => (
             <details
               key={item.q}
-              className="group bg-white/[0.03] border border-white/10 rounded-2xl px-4 py-3 open:border-[#C6FF3D]/40 transition"
+              className="group bg-white border border-[#E2E8F0] rounded-2xl px-4 py-3 open:border-[#168FE0]/40 transition"
             >
-              <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold text-white min-h-[32px]">
+              <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold text-[#101C2C] min-h-[32px]">
                 <span>{item.q}</span>
-                <span className="text-[#C6FF3D] text-lg leading-none shrink-0 group-open:rotate-45 transition-transform">
+                <span className="text-[#168FE0] text-lg leading-none shrink-0 group-open:rotate-45 transition-transform">
                   +
                 </span>
               </summary>
-              <p className="text-xs text-zinc-400 leading-relaxed pt-2.5 mt-2 border-t border-white/[0.07]">
+              <p className="text-xs text-[#64748B] leading-relaxed pt-2.5 mt-2 border-t border-[#E2E8F0]">
                 {item.a}
               </p>
             </details>
@@ -561,8 +561,8 @@ export default async function Home() {
       </section>
 
       {/* 9. Final CTA */}
-      <section className="bg-white/[0.04] border border-white/10 rounded-2xl p-6 sm:p-8 text-center space-y-4">
-        <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white max-w-2xl mx-auto leading-tight">
+      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 text-center space-y-4">
+        <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#101C2C] max-w-2xl mx-auto leading-tight">
           Не витрачай час на нескінченний пошук. Знайди свою запчастину на Автошуку.
         </h2>
         <div>
@@ -570,7 +570,7 @@ export default async function Home() {
             href="/zapyt"
             eventName="hero_cta_click"
             eventParams={{ location: "final_cta" }}
-            className="inline-flex items-center justify-center min-h-[44px] bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-6 py-3 rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6FF3D]"
+            className="inline-flex items-center justify-center min-h-[44px] bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold px-6 py-3 rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168FE0]"
           >
             Залишити заявку безкоштовно →
           </TrackedLink>
@@ -580,8 +580,8 @@ export default async function Home() {
       {/* Cities SEO directory */}
       <section className={panel}>
         <div className="flex items-center justify-between mb-2.5">
-          <h2 className="text-sm font-bold text-white">СТО й розборки за містами ({cities.length})</h2>
-          <Link href="/sto/kyiv" className="text-xs text-zinc-400 hover:text-white">
+          <h2 className="text-sm font-bold text-[#101C2C]">СТО й розборки за містами ({cities.length})</h2>
+          <Link href="/sto/kyiv" className="text-xs text-[#64748B] hover:text-[#101C2C]">
             Каталог СТО →
           </Link>
         </div>
@@ -590,7 +590,7 @@ export default async function Home() {
             <Link
               key={c.slug}
               href={`/sto/${c.slug}`}
-              className="px-2.5 py-1 bg-white/[0.06] hover:bg-[#C6FF3D] hover:text-black rounded-lg text-xs text-zinc-300 transition"
+              className="px-2.5 py-1 bg-[#F5F7FA] hover:bg-[#168FE0] hover:text-white rounded-lg text-xs text-[#334155] transition"
             >
               {c.name}
             </Link>

@@ -8,19 +8,19 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="max-w-3xl space-y-5 text-sm text-zinc-300 leading-relaxed">
-      <h1 className="text-3xl font-bold text-white">Умови використання</h1>
-      <p className="text-zinc-400">Останнє оновлення: грудень 2026 року.</p>
+    <div className="max-w-3xl space-y-5 text-sm text-[#334155] leading-relaxed">
+      <h1 className="text-3xl font-bold text-[#101C2C]">Умови використання</h1>
+      <p className="text-[#64748B]">Останнє оновлення: грудень 2026 року.</p>
 
-      <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-2">
-        <h2 className="text-lg font-bold text-white">1. Про платформу</h2>
+      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-2">
+        <h2 className="text-lg font-bold text-[#101C2C]">1. Про платформу</h2>
         <p>
           Автошук — це інформаційна онлайн-платформа для обміну заявками на пошук автозапчастин та пропозиціями від продавців. Автошук не продає запчастини самостійно, не приймає оплату за товар і не виступає стороною угоди між покупцем і продавцем.
         </p>
       </section>
 
-      <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-2">
-        <h2 className="text-lg font-bold text-white">2. Правила для покупців</h2>
+      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-2">
+        <h2 className="text-lg font-bold text-[#101C2C]">2. Правила для покупців</h2>
         <ul className="list-disc pl-5 space-y-1">
           <li>Вказуйте достовірну інформацію про автомобіль, деталь і контакт для звʼязку.</li>
           <li>Перед оплатою завжди перевіряйте сумісність деталі, реальні фото та умови повернення/гарантії.</li>
@@ -28,8 +28,8 @@ export default function Page() {
         </ul>
       </section>
 
-      <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-2">
-        <h2 className="text-lg font-bold text-white">3. Правила для постачальників</h2>
+      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-2">
+        <h2 className="text-lg font-bold text-[#101C2C]">3. Правила для постачальників</h2>
         <ul className="list-disc pl-5 space-y-1">
           <li>Публікуйте лише актуальні ціни, чесний стан товару (нова / б/у / відновлена) та реальні строки доставки.</li>
           <li>Заборонено вводити покупців в оману, дублювати спам-відповіді або розміщувати шкідливі посилання.</li>
@@ -37,18 +37,18 @@ export default function Page() {
         </ul>
       </section>
 
-      <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-2">
-        <h2 className="text-lg font-bold text-white">4. Відповідальність і спірні ситуації</h2>
+      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-2">
+        <h2 className="text-lg font-bold text-[#101C2C]">4. Відповідальність і спірні ситуації</h2>
         <p>
           Усі домовленості щодо ціни, оплати, доставки, гарантії та повернення відбуваються напряму між покупцем і продавцем. Якщо ви помітили підозрілу заявку чи недобросовісну пропозицію, натисніть кнопку «Поскаржитися» на сторінці заявки.
         </p>
       </section>
 
-      <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-2">
-        <h2 className="text-lg font-bold text-white">5. Модерація та захист даних</h2>
+      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-2">
+        <h2 className="text-lg font-bold text-[#101C2C]">5. Модерація та захист даних</h2>
         <p>
           Адміністрація може приховувати або видаляти заявки, пропозиції та акаунти, які порушують ці правила. Деталі обробки персональних даних описані в{" "}
-          <Link href="/privacy" className="text-[#C6FF3D] underline hover:no-underline">
+          <Link href="/privacy" className="text-[#168FE0] underline hover:no-underline">
             Політиці конфіденційності
           </Link>
           .

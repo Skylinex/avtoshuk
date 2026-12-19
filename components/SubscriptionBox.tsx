@@ -39,15 +39,15 @@ export default function SubscriptionBox({ active }: { active: boolean }) {
 
   if (active) {
     return (
-      <div className="bg-[#C6FF3D]/10 border border-[#C6FF3D]/40 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#168FE0]/10 border border-[#168FE0]/40 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-sm font-bold text-[#C6FF3D]">✓ Ваша бізнес-підписка активна</div>
-          <p className="text-xs text-zinc-300 mt-0.5">Усі контакти покупців на дашборді заявок відкриті для цього браузера.</p>
+          <div className="text-sm font-bold text-[#168FE0]">✓ Ваша бізнес-підписка активна</div>
+          <p className="text-xs text-[#334155] mt-0.5">Усі контакти покупців на дашборді заявок відкриті для цього браузера.</p>
         </div>
         <button
           type="button"
           onClick={logout}
-          className="text-xs text-zinc-300 border rounded-xl px-4 py-2 hover:bg-white/10 transition"
+          className="text-xs text-[#334155] border rounded-xl px-4 py-2 hover:bg-[#F1F5F9] transition"
         >
           Вийти з підписки
         </button>
@@ -56,26 +56,26 @@ export default function SubscriptionBox({ active }: { active: boolean }) {
   }
 
   return (
-    <form onSubmit={activate} className="bg-white/[0.04] border rounded-3xl p-5 space-y-3">
+    <form onSubmit={activate} className="bg-white border rounded-3xl p-5 space-y-3">
       <div className="font-semibold">Вже маєте оплачену підписку?</div>
-      <p className="text-xs text-zinc-400">Введіть отриманий код доступу, щоб відкрити контакти покупців на всіх заявках.</p>
+      <p className="text-xs text-[#64748B]">Введіть отриманий код доступу, щоб відкрити контакти покупців на всіх заявках.</p>
       <div className="flex flex-col sm:flex-row gap-2">
         <input
           required
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="Введіть код доступу"
-          className="flex-1 bg-white/[0.06] border rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#C6FF3D]/70"
+          className="flex-1 bg-[#F5F7FA] border rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#168FE0]/70"
         />
         <button
           disabled={loading}
-          className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold px-5 py-2.5 rounded-xl whitespace-nowrap transition"
+          className="bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl whitespace-nowrap transition"
         >
           {loading ? "Перевіряємо…" : "Активувати доступ"}
         </button>
       </div>
-      {msg && <p className="text-xs text-[#C6FF3D]">{msg}</p>}
-      {err && <p className="text-xs text-red-400">{err}</p>}
+      {msg && <p className="text-xs text-[#168FE0]">{msg}</p>}
+      {err && <p className="text-xs text-[#EF4444]">{err}</p>}
     </form>
   );
 }

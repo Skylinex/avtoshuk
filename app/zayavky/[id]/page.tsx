@@ -49,27 +49,27 @@ export default async function Page({ params }: P) {
   return (
     <div className="max-w-3xl space-y-5">
       <RequestViewTracker requestId={r.id} status={r.status} offersCount={r.offers.length} />
-      <nav className="text-xs text-zinc-400">
-        <Link className="hover:text-white" href="/zayavky">Дашборд заявок</Link> / {r.id}
+      <nav className="text-xs text-[#64748B]">
+        <Link className="hover:text-[#101C2C]" href="/zayavky">Дашборд заявок</Link> / {r.id}
       </nav>
 
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#C6FF3D]/15 text-[#C6FF3D] font-medium">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#168FE0]/15 text-[#168FE0] font-medium">
               {r.city}
             </span>
             <span
               className={`px-2.5 py-0.5 rounded-full ${
                 r.status === "open"
-                  ? "bg-emerald-500/15 text-emerald-300"
-                  : "bg-zinc-500/20 text-zinc-400"
+                  ? "bg-[#16B887]/12 text-[#0E8763]"
+                  : "bg-[#F1F5F9] text-[#64748B]"
               }`}
             >
               {r.status === "open" ? "Відкрита" : "Закрита"}
             </span>
             {r.isDemo && (
-              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-400">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#64748B]">
                 Приклад заявки
               </span>
             )}
@@ -79,31 +79,31 @@ export default async function Page({ params }: P) {
 
         <div>
           <h1 className="text-2xl md:text-3xl font-bold">{r.part}</h1>
-          <p className="text-zinc-300 mt-1 text-base">{r.car}</p>
+          <p className="text-[#334155] mt-1 text-base">{r.car}</p>
         </div>
 
         <div className="grid gap-2.5 sm:grid-cols-4 text-xs">
-          <div className="bg-white/[0.04] border border-white/10 rounded-xl p-2.5">
-            <div className="text-zinc-500">VIN-код</div>
-            <div className="font-mono mt-0.5 text-zinc-200 truncate">{r.vin || "Не вказано"}</div>
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+            <div className="text-[#64748B]">VIN-код</div>
+            <div className="font-mono mt-0.5 text-[#1E293B] truncate">{r.vin || "Не вказано"}</div>
           </div>
-          <div className="bg-white/[0.04] border border-white/10 rounded-xl p-2.5">
-            <div className="text-zinc-500">Бажаний стан</div>
-            <div className="mt-0.5 text-zinc-200">{CONDITION_LABELS[r.conditionPref ?? "any"] ?? "Будь-який"}</div>
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+            <div className="text-[#64748B]">Бажаний стан</div>
+            <div className="mt-0.5 text-[#1E293B]">{CONDITION_LABELS[r.conditionPref ?? "any"] ?? "Будь-який"}</div>
           </div>
-          <div className="bg-white/[0.04] border border-white/10 rounded-xl p-2.5">
-            <div className="text-zinc-500">Бюджет</div>
-            <div className="mt-0.5 text-zinc-200">{r.budget || "Не вказано"}</div>
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+            <div className="text-[#64748B]">Бюджет</div>
+            <div className="mt-0.5 text-[#1E293B]">{r.budget || "Не вказано"}</div>
           </div>
-          <div className="bg-white/[0.04] border border-white/10 rounded-xl p-2.5">
-            <div className="text-zinc-500">Доставка</div>
-            <div className="mt-0.5 text-zinc-200">{r.deliveryPref || "Нова пошта"}</div>
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+            <div className="text-[#64748B]">Доставка</div>
+            <div className="mt-0.5 text-[#1E293B]">{r.deliveryPref || "Нова пошта"}</div>
           </div>
         </div>
 
         <ContactGate contact={visibleContact} unlocked={isPro} freeMode={!paywall} />
 
-        <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl px-3.5 py-2.5 text-xs text-amber-200 leading-relaxed">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs text-amber-900 leading-relaxed">
           <strong>Перед оплатою перевірте сумісність:</strong> звірте каталожний номер або VIN, попросіть реальні фото деталі й уточніть умови повернення та огляду на пошті.
         </div>
       </div>
@@ -114,17 +114,17 @@ export default async function Page({ params }: P) {
             Пропозиції продавців ({sortedOffers.length})
           </h2>
           {bestPrice !== null && (
-            <span className="text-xs text-[#C6FF3D]">
+            <span className="text-xs text-[#168FE0]">
               Найнижча ціна: {bestPrice.toLocaleString("uk-UA")} ₴ · порівняйте також стан і гарантію
             </span>
           )}
         </div>
 
         {sortedOffers.length >= 2 && (
-          <div className="bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs min-w-[560px]">
-                <thead className="bg-white/[0.04] text-zinc-400 border-b border-white/10">
+                <thead className="bg-white text-[#64748B] border-b border-[#E2E8F0]">
                   <tr>
                     <th className="py-2.5 px-3 font-medium">Продавець</th>
                     <th className="py-2.5 px-3 font-medium">Ціна</th>
@@ -134,19 +134,19 @@ export default async function Page({ params }: P) {
                     <th className="py-2.5 px-3 font-medium">Доставка</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-[#E2E8F0]">
                   {sortedOffers.map((o, idx) => (
-                    <tr key={`cmp-${o.id}`} className={idx === 0 ? "bg-[#C6FF3D]/[0.06]" : ""}>
-                      <td className="py-2.5 px-3 font-semibold text-white whitespace-nowrap">{o.supplierName}</td>
-                      <td className="py-2.5 px-3 font-bold text-[#C6FF3D] whitespace-nowrap">
+                    <tr key={`cmp-${o.id}`} className={idx === 0 ? "bg-[#168FE0]/[0.06]" : ""}>
+                      <td className="py-2.5 px-3 font-semibold text-[#101C2C] whitespace-nowrap">{o.supplierName}</td>
+                      <td className="py-2.5 px-3 font-bold text-[#168FE0] whitespace-nowrap">
                         {o.price.toLocaleString("uk-UA")} ₴
                       </td>
-                      <td className="py-2.5 px-3 text-zinc-300 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-[#334155] whitespace-nowrap">
                         {o.condition === "used" ? "Б/у" : "Нова"}
                       </td>
-                      <td className="py-2.5 px-3 text-zinc-300 whitespace-nowrap">{o.availability}</td>
-                      <td className="py-2.5 px-3 text-zinc-300 whitespace-nowrap">{o.warranty || "—"}</td>
-                      <td className="py-2.5 px-3 text-zinc-300 whitespace-nowrap">{o.delivery || "Нова пошта"}</td>
+                      <td className="py-2.5 px-3 text-[#334155] whitespace-nowrap">{o.availability}</td>
+                      <td className="py-2.5 px-3 text-[#334155] whitespace-nowrap">{o.warranty || "—"}</td>
+                      <td className="py-2.5 px-3 text-[#334155] whitespace-nowrap">{o.delivery || "Нова пошта"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -162,35 +162,35 @@ export default async function Page({ params }: P) {
                 key={o.id}
                 className={`rounded-2xl p-4 border space-y-2.5 ${
                   idx === 0
-                    ? "bg-[#C6FF3D]/[0.06] border-[#C6FF3D]/45"
-                    : "bg-white/[0.03] border-white/10"
+                    ? "bg-[#168FE0]/[0.06] border-[#168FE0]/45"
+                    : "bg-white border-[#E2E8F0]"
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="font-bold text-sm text-white">{o.supplierName}</span>
+                    <span className="font-bold text-sm text-[#101C2C]">{o.supplierName}</span>
                     {idx === 0 && (
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#C6FF3D] text-black font-semibold">
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#168FE0] text-white font-semibold">
                         Найнижча ціна
                       </span>
                     )}
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-zinc-300">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#334155]">
                       {o.condition === "used" ? "Б/у" : "Нова"}
                     </span>
-                    <span className="text-[11px] text-zinc-400">{o.availability}</span>
+                    <span className="text-[11px] text-[#64748B]">{o.availability}</span>
                   </div>
-                  <div className="text-xl font-extrabold text-[#C6FF3D]">
+                  <div className="text-xl font-extrabold text-[#168FE0]">
                     {o.price.toLocaleString("uk-UA")} ₴
                   </div>
                 </div>
 
-                {o.comment && <p className="text-sm text-zinc-200 leading-relaxed">{o.comment}</p>}
+                {o.comment && <p className="text-sm text-[#1E293B] leading-relaxed">{o.comment}</p>}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.07] text-xs text-zinc-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] text-xs text-[#64748B]">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span>Доставка: <span className="text-zinc-200">{o.delivery || "Нова пошта"}</span></span>
-                    {o.warranty && <span>Гарантія: <span className="text-zinc-200">{o.warranty}</span></span>}
-                    <span>Контакт: <span className="text-white font-medium">{o.contact}</span></span>
+                    <span>Доставка: <span className="text-[#1E293B]">{o.delivery || "Нова пошта"}</span></span>
+                    {o.warranty && <span>Гарантія: <span className="text-[#1E293B]">{o.warranty}</span></span>}
+                    <span>Контакт: <span className="text-[#101C2C] font-medium">{o.contact}</span></span>
                   </div>
                   <ReportButton targetType="offer" targetId={o.id} />
                 </div>
@@ -198,7 +198,7 @@ export default async function Page({ params }: P) {
             ))}
           </div>
         ) : (
-          <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 text-sm text-zinc-400">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 text-sm text-[#64748B]">
             Пропозицій ще немає — станьте першим продавцем, який запропонує ціну!
           </div>
         )}

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 const field =
-  "w-full bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#C6FF3D]/70 transition";
+  "w-full bg-[#F5F7FA] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#168FE0]/70 transition";
 
 const TEMPLATES = [
   { label: "Є в наявності, нова", condition: "new" as const, availability: "В наявності", text: "Є в наявності нова деталь. Перед відправкою перевіримо сумісність по VIN." },
@@ -59,10 +59,10 @@ export default function OfferForm({ requestId }: { requestId: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-3">
+    <form onSubmit={submit} className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3">
       <div>
         <h3 className="text-lg font-bold">Запропонувати ціну (для продавців)</h3>
-        <p className="text-xs text-zinc-400 mt-0.5">
+        <p className="text-xs text-[#64748B] mt-0.5">
           Вкажіть ціну, стан, гарантію та доставку — покупець бачить усі умови прозоро.
         </p>
       </div>
@@ -78,7 +78,7 @@ export default function OfferForm({ requestId }: { requestId: string }) {
               setAvailability(t.availability);
               setComment(t.text);
             }}
-            className="text-[11px] px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/15 text-zinc-300 border border-white/10 transition"
+            className="text-[11px] px-2.5 py-1 rounded-full bg-[#F5F7FA] hover:bg-[#E2E8F0] text-[#334155] border border-[#E2E8F0] transition"
           >
             {t.label}
           </button>
@@ -158,13 +158,13 @@ export default function OfferForm({ requestId }: { requestId: string }) {
         />
         <button
           disabled={status === "sending"}
-          className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
+          className="bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
         >
           {status === "sending" ? "Додаємо…" : "Опублікувати пропозицію"}
         </button>
       </div>
 
-      {status === "error" && <p className="text-xs text-red-400">{err}</p>}
+      {status === "error" && <p className="text-xs text-[#EF4444]">{err}</p>}
     </form>
   );
 }

@@ -43,7 +43,7 @@ export default function ReportButton({
   }
 
   if (status === "done") {
-    return <span className="text-[11px] text-emerald-300">✓ {msg}</span>;
+    return <span className="text-[11px] text-[#0E8763]">✓ {msg}</span>;
   }
 
   if (!open) {
@@ -51,7 +51,7 @@ export default function ReportButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-[11px] text-zinc-500 hover:text-red-400 underline transition"
+        className="text-[11px] text-[#64748B] hover:text-[#EF4444] underline transition"
       >
         Поскаржитися
       </button>
@@ -59,17 +59,17 @@ export default function ReportButton({
   }
 
   return (
-    <form onSubmit={submit} className="mt-2 bg-white/[0.04] border border-red-500/30 rounded-xl p-3 space-y-2">
+    <form onSubmit={submit} className="mt-2 bg-white border border-red-500/30 rounded-xl p-3 space-y-2">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-red-300">Поскаржитися</span>
-        <button type="button" onClick={() => setOpen(false)} className="text-zinc-500 hover:text-white">
+        <span className="font-semibold text-[#EF4444]">Поскаржитися</span>
+        <button type="button" onClick={() => setOpen(false)} className="text-[#64748B] hover:text-[#101C2C]">
           ✕
         </button>
       </div>
       <select
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        className="w-full bg-white/[0.06] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs"
+        className="w-full bg-[#F5F7FA] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs"
       >
         {REASONS.map((r) => (
           <option key={r} value={r}>{r}</option>
@@ -79,7 +79,7 @@ export default function ReportButton({
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder="Коротко опишіть проблему (необовʼязково)"
-        className="w-full bg-white/[0.06] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs"
+        className="w-full bg-[#F5F7FA] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs"
       />
       <button
         disabled={status === "sending"}
@@ -87,7 +87,7 @@ export default function ReportButton({
       >
         {status === "sending" ? "Надсилаємо…" : "Надіслати скаргу"}
       </button>
-      {status === "error" && <p className="text-[11px] text-red-400">{msg}</p>}
+      {status === "error" && <p className="text-[11px] text-[#EF4444]">{msg}</p>}
     </form>
   );
 }

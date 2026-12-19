@@ -31,14 +31,14 @@ export default async function Page({ params }: P) {
   return (
     <div className="space-y-6">
       <div>
-        <nav className="text-sm text-zinc-400 mb-2">
-          <Link className="hover:text-white" href="/zapchastyny">Запчастини</Link> /{" "}
-          <Link className="hover:text-white" href={`/zapchastyny/${b.slug}`}>{b.name}</Link> / {m.name}
+        <nav className="text-sm text-[#64748B] mb-2">
+          <Link className="hover:text-[#101C2C]" href="/zapchastyny">Запчастини</Link> /{" "}
+          <Link className="hover:text-[#101C2C]" href={`/zapchastyny/${b.slug}`}>{b.name}</Link> / {m.name}
         </nav>
         <h1 className="text-3xl font-bold mb-1">
           Запчастини {b.name} {m.name}
         </h1>
-        <p className="text-zinc-400 text-sm">
+        <p className="text-[#64748B] text-sm">
           Роки випуску: {m.years}. Оберіть категорію або залиште заявку на потрібну деталь.
         </p>
       </div>
@@ -48,11 +48,11 @@ export default async function Page({ params }: P) {
           <Link
             key={c.slug}
             href={`/zapchastyny/${b.slug}/${m.slug}/${c.slug}`}
-            className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 hover:border-[#C6FF3D]/60 transition"
+            className="bg-white border border-[#E2E8F0] rounded-2xl p-4 hover:border-[#168FE0]/60 transition"
           >
             <div className="font-semibold text-base">{c.name}</div>
-            <div className="text-sm text-[#C6FF3D] mt-1">{c.priceRange}</div>
-            <div className="text-xs text-zinc-400 mt-1.5">{c.topBrands.slice(0, 4).join(" · ")}</div>
+            <div className="text-sm text-[#168FE0] mt-1">{c.priceRange}</div>
+            <div className="text-xs text-[#64748B] mt-1.5">{c.topBrands.slice(0, 4).join(" · ")}</div>
           </Link>
         ))}
       </div>

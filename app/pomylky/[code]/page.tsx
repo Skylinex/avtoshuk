@@ -42,73 +42,73 @@ export default async function Page({ params }: P) {
   return (
     <div className="max-w-3xl space-y-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ld) }} />
-      <nav className="text-sm text-zinc-400">
-        <Link className="hover:text-white" href="/pomylky">Помилки OBD-II</Link> / {c.code}
+      <nav className="text-sm text-[#64748B]">
+        <Link className="hover:text-[#101C2C]" href="/pomylky">Помилки OBD-II</Link> / {c.code}
       </nav>
 
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-bold font-mono text-[#C6FF3D]">{c.code}</h1>
+        <h1 className="text-3xl font-bold font-mono text-[#168FE0]">{c.code}</h1>
         <span className={`text-xs px-3 py-1 rounded-full font-medium ${s.badge}`}>{s.label}</span>
-        <span className="text-xs px-3 py-1 rounded-full bg-white/10 text-zinc-300">{c.system}</span>
+        <span className="text-xs px-3 py-1 rounded-full bg-[#F1F5F9] text-[#334155]">{c.system}</span>
       </div>
 
       <h2 className="text-xl font-semibold -mt-3">{c.title}</h2>
-      <p className="text-zinc-300 leading-relaxed">{c.summary}</p>
+      <p className="text-[#334155] leading-relaxed">{c.summary}</p>
 
-      <div className="bg-amber-400/10 border border-amber-400/30 rounded-xl px-4 py-3 text-xs text-amber-200 leading-relaxed">
+      <div className="bg-amber-400/10 border border-amber-400/30 rounded-xl px-4 py-3 text-xs text-amber-900 leading-relaxed">
         <b>Важливо:</b> код помилки не є остаточним діагнозом. Один і той самий код може мати різні причини та рівень небезпеки. Якщо двигун стукає, димить, перегрівається або блимає Check Engine — зупиніться та зверніться на СТО.
       </div>
 
-      <div className="bg-white/[0.04] border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-xs text-zinc-400">Орієнтовний бюджет ремонту в Україні</div>
-          <div className="text-2xl font-bold text-[#C6FF3D] mt-0.5">{c.costRange}</div>
+          <div className="text-xs text-[#64748B]">Орієнтовний бюджет ремонту в Україні</div>
+          <div className="text-2xl font-bold text-[#168FE0] mt-0.5">{c.costRange}</div>
         </div>
         <Link
           href={`/zapyt?part=${encodeURIComponent(`Запчастина для усунення помилки ${c.code}: ${c.parts[0]}`)}`}
-          className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black font-semibold px-5 py-3 rounded-xl text-sm transition"
+          className="bg-[#168FE0] hover:bg-[#0f7cc7] text-white font-semibold px-5 py-3 rounded-xl text-sm transition"
         >
           Знайти запчастину →
         </Link>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="bg-white/[0.04] border rounded-2xl p-5">
+        <section className="bg-white border rounded-2xl p-5">
           <h3 className="font-semibold mb-3">Симптоми</h3>
-          <ul className="list-disc pl-5 text-sm text-zinc-300 space-y-1.5">
+          <ul className="list-disc pl-5 text-sm text-[#334155] space-y-1.5">
             {c.symptoms.map((x) => <li key={x}>{x}</li>)}
           </ul>
         </section>
-        <section className="bg-white/[0.04] border rounded-2xl p-5">
+        <section className="bg-white border rounded-2xl p-5">
           <h3 className="font-semibold mb-3">Ймовірні причини</h3>
-          <ul className="list-disc pl-5 text-sm text-zinc-300 space-y-1.5">
+          <ul className="list-disc pl-5 text-sm text-[#334155] space-y-1.5">
             {c.causes.map((x) => <li key={x}>{x}</li>)}
           </ul>
         </section>
       </div>
 
-      <section className="bg-white/[0.04] border rounded-2xl p-5 space-y-3">
+      <section className="bg-white border rounded-2xl p-5 space-y-3">
         <h3 className="font-semibold">Що найчастіше доводиться міняти</h3>
         <div className="flex flex-wrap gap-2">
           {c.parts.map((p) => (
             <Link
               key={p}
               href={`/zapyt?part=${encodeURIComponent(p)}`}
-              className="px-3.5 py-2 bg-white/10 hover:bg-[#C6FF3D] hover:text-black rounded-full text-sm transition"
+              className="px-3.5 py-2 bg-[#F1F5F9] hover:bg-[#168FE0] hover:text-white rounded-full text-sm transition"
             >
               {p} ↗
             </Link>
           ))}
         </div>
-        <p className="text-xs text-zinc-500">{s.advice}</p>
+        <p className="text-xs text-[#64748B]">{s.advice}</p>
       </section>
 
       <section className="space-y-2">
         <h3 className="text-lg font-semibold">Часті питання</h3>
         {faq.map((f) => (
-          <details key={f.q} className="bg-white/[0.04] border rounded-2xl p-4">
+          <details key={f.q} className="bg-white border rounded-2xl p-4">
             <summary className="font-medium cursor-pointer text-sm">{f.q}</summary>
-            <p className="mt-2 text-sm text-zinc-300">{f.a}</p>
+            <p className="mt-2 text-sm text-[#334155]">{f.a}</p>
           </details>
         ))}
       </section>

@@ -32,9 +32,9 @@ export default async function Page({ params }: P) {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold mb-2">Запчастини, СТО й розборки {c.in}</h1>
-        <p className="text-zinc-400 text-sm">
+        <p className="text-[#64748B] text-sm">
           Залишай заявку на запчастину або знаходь автосервіси поруч. Власник СТО чи розборки?{" "}
-          <Link className="text-[#C6FF3D] underline" href="/auth?mode=register&role=supplier">
+          <Link className="text-[#168FE0] underline" href="/auth?mode=register&role=supplier">
             Підключайся безкоштовно
           </Link>
           .
@@ -48,8 +48,8 @@ export default async function Page({ params }: P) {
             href={`/sto/${x.slug}`}
             className={`px-3 py-1.5 rounded-full transition ${
               x.slug === c.slug
-                ? "bg-[#C6FF3D] text-black font-semibold"
-                : "bg-white/[0.04] border border-white/10 hover:border-[#C6FF3D]/60 text-zinc-300"
+                ? "bg-[#168FE0] text-white font-semibold"
+                : "bg-white border border-[#E2E8F0] hover:border-[#168FE0]/60 text-[#334155]"
             }`}
           >
             {x.name}
@@ -65,7 +65,7 @@ export default async function Page({ params }: P) {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Заявки водіїв {c.in} ({cityRequests.length})</h2>
-          <Link href="/zayavky" className="text-xs text-[#C6FF3D] hover:underline">
+          <Link href="/zayavky" className="text-xs text-[#168FE0] hover:underline">
             Усі міста →
           </Link>
         </div>
@@ -77,24 +77,24 @@ export default async function Page({ params }: P) {
                 <Link
                   key={r.id}
                   href={`/zayavky/${r.id}`}
-                  className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 hover:border-[#C6FF3D]/60 transition flex items-center justify-between gap-3"
+                  className="bg-white border border-[#E2E8F0] rounded-2xl p-4 hover:border-[#168FE0]/60 transition flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <div className="font-semibold text-sm truncate">{r.part}</div>
-                    <div className="text-xs text-zinc-400 mt-0.5 truncate">{r.car}</div>
+                    <div className="text-xs text-[#64748B] mt-0.5 truncate">{r.car}</div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-sm font-bold text-[#C6FF3D]">
+                    <div className="text-sm font-bold text-[#168FE0]">
                       {best !== null ? `від ${best.toLocaleString("uk-UA")} ₴` : "Очікує"}
                     </div>
-                    <div className="text-[11px] text-zinc-500">{r.offers.length} проп.</div>
+                    <div className="text-[11px] text-[#64748B]">{r.offers.length} проп.</div>
                   </div>
                 </Link>
               );
             })}
           </div>
         ) : (
-          <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 text-sm text-zinc-400">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 text-sm text-[#64748B]">
             Заявок {c.in} поки немає — створіть першу вище.
           </div>
         )}
@@ -109,10 +109,10 @@ export default async function Page({ params }: P) {
               href={mapsSearchUrl(`${s} ${c.name}`)}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="bg-white/[0.03] border border-white/10 rounded-xl p-3.5 hover:border-[#C6FF3D]/60 transition flex items-center justify-between gap-2 text-sm"
+              className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 hover:border-[#168FE0]/60 transition flex items-center justify-between gap-2 text-sm"
             >
               <span className="font-medium">{s}</span>
-              <span className="text-[#C6FF3D]">↗</span>
+              <span className="text-[#168FE0]">↗</span>
             </a>
           ))}
         </div>

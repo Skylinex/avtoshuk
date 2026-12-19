@@ -27,7 +27,7 @@ export default async function Page({
     <div className="max-w-md mx-auto space-y-5 py-6">
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold">Кабінет Автошук</h1>
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-[#64748B]">
           Керуйте своїми заявками як клієнт або отримуйте замовлення та пропонуйте ціни як постачальник.
         </p>
       </div>

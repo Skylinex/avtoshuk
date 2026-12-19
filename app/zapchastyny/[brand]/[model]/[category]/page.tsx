@@ -61,17 +61,17 @@ export default async function Page({ params }: P) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ld) }} />
 
       <div>
-        <nav className="text-sm text-zinc-400 mb-3">
-          <Link className="hover:text-white" href="/zapchastyny">Запчастини</Link> /{" "}
-          <Link className="hover:text-white" href={`/zapchastyny/${b.slug}`}>{b.name}</Link> /{" "}
-          <Link className="hover:text-white" href={`/zapchastyny/${b.slug}/${m.slug}`}>{m.name}</Link> / {c.name}
+        <nav className="text-sm text-[#64748B] mb-3">
+          <Link className="hover:text-[#101C2C]" href="/zapchastyny">Запчастини</Link> /{" "}
+          <Link className="hover:text-[#101C2C]" href={`/zapchastyny/${b.slug}`}>{b.name}</Link> /{" "}
+          <Link className="hover:text-[#101C2C]" href={`/zapchastyny/${b.slug}/${m.slug}`}>{m.name}</Link> / {c.name}
         </nav>
         <h1 className="text-3xl font-bold">
           {c.name} {b.name} {m.name}
         </h1>
-        <p className="text-zinc-400 mt-2 max-w-3xl">
+        <p className="text-[#64748B] mt-2 max-w-3xl">
           Роки випуску: {m.years}. Орієнтовна ціна в Україні:{" "}
-          <span className="text-[#C6FF3D] font-semibold">{c.priceRange}</span>.
+          <span className="text-[#168FE0] font-semibold">{c.priceRange}</span>.
         </p>
       </div>
 
@@ -85,23 +85,23 @@ export default async function Page({ params }: P) {
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="bg-white/[0.04] border rounded-2xl p-5">
+        <div className="bg-white border rounded-2xl p-5">
           <h2 className="font-semibold mb-3">Надійні виробники</h2>
           <div className="flex flex-wrap gap-2">
             {c.topBrands.map((tb) => (
-              <span key={tb} className="px-3 py-1.5 bg-white/10 rounded-full text-sm">
+              <span key={tb} className="px-3 py-1.5 bg-[#F1F5F9] rounded-full text-sm">
                 {tb}
               </span>
             ))}
           </div>
         </div>
-        <div className="bg-white/[0.04] border rounded-2xl p-5">
+        <div className="bg-white border rounded-2xl p-5">
           <h2 className="font-semibold mb-2">Порада перед покупкою</h2>
-          <p className="text-sm text-zinc-300 leading-relaxed">{c.tip}</p>
+          <p className="text-sm text-[#334155] leading-relaxed">{c.tip}</p>
         </div>
       </section>
 
-      <section className="bg-white/[0.04] border rounded-2xl p-5">
+      <section className="bg-white border rounded-2xl p-5">
         <h2 className="font-semibold mb-3">СТО для {b.name} на Google Картах</h2>
         <div className="flex flex-wrap gap-2">
           {cities.map((city) => (
@@ -110,7 +110,7 @@ export default async function Page({ params }: P) {
               href={mapsSearchUrl(`СТО ${b.name} ${city.name}`)}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="px-3.5 py-2 bg-white/10 hover:bg-[#C6FF3D] hover:text-black rounded-full text-sm transition"
+              className="px-3.5 py-2 bg-[#F1F5F9] hover:bg-[#168FE0] hover:text-white rounded-full text-sm transition"
             >
               СТО {b.name} · {city.name} ↗
             </a>
@@ -121,9 +121,9 @@ export default async function Page({ params }: P) {
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">Часті питання</h2>
         {faq.map((f) => (
-          <details key={f.q} className="bg-white/[0.04] border rounded-2xl p-4">
+          <details key={f.q} className="bg-white border rounded-2xl p-4">
             <summary className="font-medium cursor-pointer text-sm">{f.q}</summary>
-            <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{f.a}</p>
+            <p className="mt-2 text-sm text-[#334155] leading-relaxed">{f.a}</p>
           </details>
         ))}
       </section>

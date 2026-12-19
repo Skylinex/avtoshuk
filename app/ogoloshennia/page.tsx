@@ -18,13 +18,13 @@ export default async function Page() {
         <div className="flex gap-2">
           <Link
             href="/zapyt"
-            className="border border-white/15 hover:bg-white/10 text-sm font-medium px-4 py-2 rounded-xl"
+            className="border border-[#CBD5E1] hover:bg-[#F1F5F9] text-sm font-medium px-4 py-2 rounded-xl"
           >
             Залишити заявку
           </Link>
           <Link
             href="/ogoloshennia/nove"
-            className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-4 py-2 rounded-xl"
+            className="bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold px-4 py-2 rounded-xl"
           >
             + Подати оголошення
           </Link>
@@ -38,19 +38,19 @@ export default async function Page() {
           ))}
         </div>
       ) : (
-        <p className="text-zinc-400">Поки що немає оголошень — додайте перше безкоштовно.</p>
+        <p className="text-[#64748B]">Поки що немає оголошень — додайте перше безкоштовно.</p>
       )}
 
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="font-semibold">Не знайшли потрібну деталь?</div>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <p className="text-xs text-[#64748B] mt-0.5">
             Перейдіть у живу стрічку заявок — там продавці самі пропонують ціни в коментарях.
           </p>
         </div>
         <Link
           href="/zayavky"
-          className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-xs font-semibold px-4 py-2.5 rounded-xl whitespace-nowrap"
+          className="bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-xs font-semibold px-4 py-2.5 rounded-xl whitespace-nowrap"
         >
           Відкрити дашборд заявок →
         </Link>

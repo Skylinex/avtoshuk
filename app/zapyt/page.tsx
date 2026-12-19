@@ -15,11 +15,11 @@ export default async function Page({
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <span className="inline-block text-xs bg-[#C6FF3D]/15 text-[#C6FF3D] rounded-full px-3 py-1 mb-3">
+        <span className="inline-block text-xs bg-[#168FE0]/15 text-[#168FE0] rounded-full px-3 py-1 mb-3">
           Безкоштовний підбір
         </span>
         <h1 className="text-3xl font-bold">Заявка на автозапчастину</h1>
-        <p className="text-zinc-400 mt-2">
+        <p className="text-[#64748B] mt-2">
           Не потрібно знати каталожний номер або шукати по десятку сайтів. Заповніть форму за 20 секунд — продавці самі запропонують ціну та наявність.
         </p>
       </div>
@@ -27,17 +27,17 @@ export default async function Page({
       <LeadForm defaultCar={sp.car ?? ""} defaultVin={sp.vin ?? ""} defaultPart={sp.part ?? ""} />
 
       <div className="grid gap-3 sm:grid-cols-3 text-sm">
-        <div className="bg-white/[0.04] border rounded-2xl p-4">
-          <div className="text-[#C6FF3D] font-bold mb-1">1. Заявка</div>
-          <p className="text-xs text-zinc-400">Вказуєте авто, потрібну деталь або VIN-код.</p>
+        <div className="bg-white border rounded-2xl p-4">
+          <div className="text-[#168FE0] font-bold mb-1">1. Заявка</div>
+          <p className="text-xs text-[#64748B]">Вказуєте авто, потрібну деталь або VIN-код.</p>
         </div>
-        <div className="bg-white/[0.04] border rounded-2xl p-4">
-          <div className="text-[#C6FF3D] font-bold mb-1">2. Пропозиції</div>
-          <p className="text-xs text-zinc-400">Заявка летить продавцям — ви отримуєте ціни й варіанти (нові або б/у).</p>
+        <div className="bg-white border rounded-2xl p-4">
+          <div className="text-[#168FE0] font-bold mb-1">2. Пропозиції</div>
+          <p className="text-xs text-[#64748B]">Заявка летить продавцям — ви отримуєте ціни й варіанти (нові або б/у).</p>
         </div>
-        <div className="bg-white/[0.04] border rounded-2xl p-4">
-          <div className="text-[#C6FF3D] font-bold mb-1">3. Вибір</div>
-          <p className="text-xs text-zinc-400">Обираєте найкращу ціну й доставку Новою поштою.</p>
+        <div className="bg-white border rounded-2xl p-4">
+          <div className="text-[#168FE0] font-bold mb-1">3. Вибір</div>
+          <p className="text-xs text-[#64748B]">Обираєте найкращу ціну й доставку Новою поштою.</p>
         </div>
       </div>
     </div>

@@ -51,16 +51,16 @@ export default function ContactGate({
       ? `https://t.me/${contact.trim().slice(1)}`
       : `tel:${contact.replace(/\s+/g, "")}`;
     return (
-      <div className="bg-[#C6FF3D]/10 border border-[#C6FF3D]/40 rounded-2xl p-4 space-y-2">
+      <div className="bg-[#168FE0]/10 border border-[#168FE0]/40 rounded-2xl p-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[#C6FF3D] font-medium">
+          <span className="text-xs text-[#168FE0] font-medium">
             {freeMode ? "✓ Контакт покупця (безкоштовно)" : "✓ Контакт відкрито (підписка активна)"}
           </span>
           {!freeMode && (
             <button
               type="button"
               onClick={logout}
-              className="text-[11px] text-zinc-400 underline hover:text-white"
+              className="text-[11px] text-[#64748B] underline hover:text-[#101C2C]"
             >
               Вийти
             </button>
@@ -70,7 +70,7 @@ export default function ContactGate({
           href={href}
           target={isTg ? "_blank" : undefined}
           rel={isTg ? "noopener noreferrer" : undefined}
-          className="inline-block text-lg font-bold text-white hover:text-[#C6FF3D] transition"
+          className="inline-block text-lg font-bold text-[#101C2C] hover:text-[#168FE0] transition"
         >
           {contact} ↗
         </a>
@@ -79,23 +79,23 @@ export default function ContactGate({
   }
 
   return (
-    <div className="bg-white/[0.04] border rounded-2xl p-4 space-y-3">
+    <div className="bg-white border rounded-2xl p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-xs text-zinc-400">🔒 Контакт покупця приховано</div>
-          <div className="font-mono text-base font-semibold text-zinc-300 mt-0.5 select-none">
+          <div className="text-xs text-[#64748B]">🔒 Контакт покупця приховано</div>
+          <div className="font-mono text-base font-semibold text-[#334155] mt-0.5 select-none">
             {contact}
           </div>
         </div>
         <Link
           href="/dlia-biznesu"
-          className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition"
+          className="bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition"
         >
           Відкрити з підпискою
         </Link>
       </div>
 
-      <p className="text-xs text-zinc-400">
+      <p className="text-xs text-[#64748B]">
         Пропонувати ціну в коментарях можна безкоштовно, але прямий контакт покупця доступний лише бізнесам із активною підпискою.
       </p>
 
@@ -103,7 +103,7 @@ export default function ContactGate({
         <button
           type="button"
           onClick={() => setShowCode(true)}
-          className="text-xs text-[#C6FF3D] underline hover:opacity-80"
+          className="text-xs text-[#168FE0] underline hover:opacity-80"
         >
           Вже купили підписку? Ввести код доступу
         </button>
@@ -115,16 +115,16 @@ export default function ContactGate({
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Код доступу бізнесу"
-              className="flex-1 bg-white/[0.06] border rounded-xl px-3 py-2 text-sm outline-none focus:border-[#C6FF3D]/70"
+              className="flex-1 bg-[#F5F7FA] border rounded-xl px-3 py-2 text-sm outline-none focus:border-[#168FE0]/70"
             />
             <button
               disabled={loading}
-              className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition"
+              className="bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition"
             >
               {loading ? "Перевіряємо…" : "Активувати"}
             </button>
           </div>
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {error && <p className="text-xs text-[#EF4444]">{error}</p>}
         </form>
       )}
     </div>

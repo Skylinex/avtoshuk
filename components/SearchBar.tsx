@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { brands, cities } from "@/lib/data";
 
-const field = "bg-white/[0.06] border rounded-xl px-4 py-3 text-sm w-full outline-none focus:border-[#C6FF3D]/60";
+const field = "bg-[#F5F7FA] border rounded-xl px-4 py-3 text-sm w-full outline-none focus:border-[#168FE0]/60";
 
 export default function SearchBar() {
   const router = useRouter();
@@ -21,7 +21,7 @@ export default function SearchBar() {
   }
 
   return (
-    <form onSubmit={go} className="bg-white/[0.04] border rounded-3xl p-3 grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto] backdrop-blur">
+    <form onSubmit={go} className="bg-white border rounded-3xl p-3 grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto] backdrop-blur">
       <select className={field} value={brand} onChange={(e) => { setBrand(e.target.value); setModel(""); }}>
         <option value="">Марка</option>
         {brands.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
@@ -34,7 +34,7 @@ export default function SearchBar() {
         <option value="">Місто</option>
         {cities.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
       </select>
-      <button className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black font-semibold rounded-xl px-8 py-3">Шукати</button>
+      <button className="bg-[#168FE0] hover:bg-[#0f7cc7] text-white font-semibold rounded-xl px-8 py-3">Шукати</button>
     </form>
   );
 }

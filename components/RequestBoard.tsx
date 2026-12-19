@@ -76,22 +76,27 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
       return b.createdAt.localeCompare(a.createdAt);
     });
 
-  const totalOffers = initial.reduce((sum, r) => sum + r.offers.length, 0);
+  const realRequests = initial.filter((r) => !r.isDemo);
+  const demoCount = initial.length - realRequests.length;
+  const realOffers = realRequests.reduce((sum, r) => sum + r.offers.length, 0);
 
   return (
     <div className="space-y-4">
       <div className="grid gap-2.5 sm:grid-cols-3">
-        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-3.5">
-          <div className="text-xs text-zinc-400">Активних заявок</div>
-          <div className="text-2xl font-extrabold text-white mt-0.5">{initial.length}</div>
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-[0_1px_3px_rgba(16,28,44,0.04)]">
+          <div className="text-xs text-[#64748B]">Реальних заявок</div>
+          <div className="text-2xl font-extrabold text-[#101C2C] mt-0.5">{realRequests.length}</div>
+          {demoCount > 0 && (
+            <div className="text-[11px] text-[#64748B] mt-0.5">+ {demoCount} прикладів у стрічці</div>
+          )}
         </div>
-        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-3.5">
-          <div className="text-xs text-zinc-400">Пропозицій від продавців</div>
-          <div className="text-2xl font-extrabold text-[#C6FF3D] mt-0.5">{totalOffers}</div>
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-[0_1px_3px_rgba(16,28,44,0.04)]">
+          <div className="text-xs text-[#64748B]">Пропозицій (реальних)</div>
+          <div className="text-2xl font-extrabold text-[#168FE0] mt-0.5">{realOffers}</div>
         </div>
-        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-3.5">
-          <div className="text-xs text-zinc-400">Марок у базі</div>
-          <div className="text-2xl font-extrabold text-white mt-0.5">{brands.length}</div>
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-[0_1px_3px_rgba(16,28,44,0.04)]">
+          <div className="text-xs text-[#64748B]">Марок у базі</div>
+          <div className="text-2xl font-extrabold text-[#101C2C] mt-0.5">{brands.length}</div>
         </div>
       </div>
 
@@ -112,8 +117,8 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
             onClick={() => setTab(key)}
             className={`px-3 py-1.5 rounded-full transition ${
               tab === key
-                ? "bg-[#C6FF3D] text-black font-semibold"
-                : "bg-white/[0.05] text-zinc-300 hover:bg-white/15"
+                ? "bg-[#168FE0] text-white font-semibold"
+                : "bg-[#F5F7FA] text-[#334155] hover:bg-[#E2E8F0]"
             }`}
           >
             {label}
@@ -127,12 +132,12 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Пошук за авто, деталлю або VIN..."
-          className="bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#C6FF3D]/70"
+          className="bg-[#F5F7FA] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#168FE0]/70"
         />
         <select
           value={brand}
           onChange={(e) => setBrand(e.target.value)}
-          className="bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#C6FF3D]/70"
+          className="bg-[#F5F7FA] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#168FE0]/70"
         >
           <option value="Всі">Усі марки ({brands.length})</option>
           {[...brands]
@@ -146,7 +151,7 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
         <select
           value={city}
           onChange={(e) => setCity(e.target.value)}
-          className="bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#C6FF3D]/70"
+          className="bg-[#F5F7FA] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#168FE0]/70"
         >
           {cities.map((c) => (
             <option key={c} value={c}>
@@ -157,7 +162,7 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortMode)}
-          className="bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#C6FF3D]/70"
+          className="bg-[#F5F7FA] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#168FE0]/70"
         >
           <option value="newest">Спочатку нові</option>
           <option value="brand">За маркою (А–Я)</option>
@@ -176,21 +181,21 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
             <Link
               key={r.id}
               href={`/zayavky/${r.id}`}
-              className="block bg-white/[0.03] border border-white/10 rounded-2xl p-4 hover:border-[#C6FF3D]/60 transition"
+              className="block bg-white border border-[#E2E8F0] rounded-2xl p-4 hover:border-[#168FE0]/60 transition"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="px-2 py-0.5 rounded-full bg-[#C6FF3D]/15 text-[#C6FF3D] font-medium">
+                    <span className="px-2 py-0.5 rounded-full bg-[#168FE0]/15 text-[#168FE0] font-medium">
                       {r.city}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
                         r.status === "closed"
-                          ? "bg-zinc-500/20 text-zinc-400"
+                          ? "bg-[#F1F5F9] text-[#64748B]"
                           : r.offers.length > 0
-                            ? "bg-emerald-500/15 text-emerald-300"
-                            : "bg-sky-500/15 text-sky-300"
+                            ? "bg-[#16B887]/12 text-[#0E8763]"
+                            : "bg-[#168FE0]/12 text-[#0f7cc7]"
                       }`}
                     >
                       {r.status === "closed"
@@ -200,12 +205,12 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
                           : "Очікує пропозицій"}
                     </span>
                     {bLabel && (
-                      <span className="px-2 py-0.5 rounded-full bg-white/10 text-zinc-200 font-medium">
+                      <span className="px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#1E293B] font-medium">
                         {bLabel}
                       </span>
                     )}
                     {r.conditionPref && r.conditionPref !== "any" && (
-                      <span className="px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300">
+                      <span className="px-2 py-0.5 rounded-full bg-[#F5F7FA] text-[#334155]">
                         {r.conditionPref === "new"
                           ? "Тільки нова"
                           : r.conditionPref === "used"
@@ -214,40 +219,40 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
                       </span>
                     )}
                     {r.deliveryPref && (
-                      <span className="px-2 py-0.5 rounded-full bg-white/[0.04] text-zinc-400">
+                      <span className="px-2 py-0.5 rounded-full bg-white text-[#64748B]">
                         {r.deliveryPref}
                       </span>
                     )}
-                    <span className="text-zinc-500">{timeAgo(r.createdAt)}</span>
+                    <span className="text-[#64748B]">{timeAgo(r.createdAt)}</span>
                     {r.isDemo && (
-                      <span className="px-2 py-0.5 rounded-full bg-white/10 text-zinc-400">
+                      <span className="px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#64748B]">
                         Приклад
                       </span>
                     )}
                     {r.vin && (
-                      <span className="font-mono text-zinc-400 bg-white/[0.05] px-1.5 py-0.5 rounded">
+                      <span className="font-mono text-[#64748B] bg-[#F5F7FA] px-1.5 py-0.5 rounded">
                         VIN: {r.vin}
                       </span>
                     )}
                   </div>
-                  <h2 className="text-base font-bold text-white">{r.part}</h2>
-                  <p className="text-xs text-zinc-400">{r.car}</p>
+                  <h2 className="text-base font-bold text-[#101C2C]">{r.part}</h2>
+                  <p className="text-xs text-[#64748B]">{r.car}</p>
                 </div>
 
                 <div className="text-right shrink-0">
                   {bestPrice !== null ? (
                     <>
-                      <div className="text-[11px] text-zinc-400">від</div>
-                      <div className="text-lg font-extrabold text-[#C6FF3D]">
+                      <div className="text-[11px] text-[#64748B]">від</div>
+                      <div className="text-lg font-extrabold text-[#168FE0]">
                         {bestPrice.toLocaleString("uk-UA")} ₴
                       </div>
                     </>
                   ) : (
-                    <div className="text-[11px] px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300">
+                    <div className="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">
                       Чекає пропозицій
                     </div>
                   )}
-                  <div className="text-xs text-zinc-400 mt-0.5">
+                  <div className="text-xs text-[#64748B] mt-0.5">
                     {r.offers.length}{" "}
                     {r.offers.length === 1
                       ? "відповідь"
@@ -263,7 +268,7 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
         })}
 
         {filtered.length === 0 && (
-          <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-8 text-center text-sm text-zinc-400">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-8 text-center text-sm text-[#64748B]">
             За цим фільтром заявок поки немає.
           </div>
         )}
