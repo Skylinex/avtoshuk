@@ -36,6 +36,7 @@ export const brands: Brand[] = [
     models: [
       { slug: "passat-b6", name: "Passat B6", years: "2005–2010" },
       { slug: "passat-b7", name: "Passat B7", years: "2010–2014" },
+      { slug: "passat-b8", name: "Passat B8", years: "2014–2023" },
       { slug: "golf-5", name: "Golf 5", years: "2003–2008" },
       { slug: "golf-7", name: "Golf 7", years: "2012–2020" },
       { slug: "tiguan", name: "Tiguan", years: "2007–н.ч." },
@@ -50,6 +51,7 @@ export const brands: Brand[] = [
       { slug: "octavia-a5", name: "Octavia A5", years: "2004–2013" },
       { slug: "fabia", name: "Fabia", years: "2007–н.ч." },
       { slug: "superb", name: "Superb", years: "2008–н.ч." },
+      { slug: "kodiaq", name: "Kodiaq", years: "2016–н.ч." },
     ],
   },
   {
@@ -59,6 +61,7 @@ export const brands: Brand[] = [
       { slug: "camry-xv50", name: "Camry XV50", years: "2011–2017" },
       { slug: "corolla-e150", name: "Corolla E150", years: "2006–2013" },
       { slug: "rav4", name: "RAV4", years: "2005–н.ч." },
+      { slug: "land-cruiser-prado", name: "Land Cruiser Prado", years: "2009–н.ч." },
     ],
   },
   {
@@ -66,6 +69,7 @@ export const brands: Brand[] = [
     name: "Renault",
     models: [
       { slug: "megane-3", name: "Megane 3", years: "2008–2016" },
+      { slug: "megane-4", name: "Megane 4", years: "2016–н.ч." },
       { slug: "logan", name: "Logan", years: "2004–н.ч." },
       { slug: "duster", name: "Duster", years: "2010–н.ч." },
       { slug: "scenic-3", name: "Scenic 3", years: "2009–2016" },
@@ -76,6 +80,7 @@ export const brands: Brand[] = [
     name: "BMW",
     models: [
       { slug: "3-e90", name: "3 Series E90", years: "2004–2013" },
+      { slug: "3-f30", name: "3 Series F30", years: "2011–2019" },
       { slug: "5-e60", name: "5 Series E60", years: "2003–2010" },
       { slug: "x5-e70", name: "X5 E70", years: "2006–2013" },
     ],
@@ -86,7 +91,18 @@ export const brands: Brand[] = [
     models: [
       { slug: "a4-b8", name: "A4 B8", years: "2007–2015" },
       { slug: "a6-c6", name: "A6 C6", years: "2004–2011" },
+      { slug: "a6-c7", name: "A6 C7", years: "2011–2018" },
       { slug: "q5", name: "Q5", years: "2008–н.ч." },
+    ],
+  },
+  {
+    slug: "mercedes-benz",
+    name: "Mercedes-Benz",
+    models: [
+      { slug: "e-class-w212", name: "E-Class W212", years: "2009–2016" },
+      { slug: "c-class-w204", name: "C-Class W204", years: "2007–2014" },
+      { slug: "sprinter", name: "Sprinter", years: "2006–н.ч." },
+      { slug: "ml-gle", name: "ML / GLE", years: "2011–н.ч." },
     ],
   },
   {
@@ -95,7 +111,7 @@ export const brands: Brand[] = [
     models: [
       { slug: "focus-3", name: "Focus 3", years: "2011–2018" },
       { slug: "fusion", name: "Fusion", years: "2012–2020" },
-      { slug: "kuga", name: "Kuga", years: "2008–н.ч." },
+      { slug: "kuga", name: "Kuga / Escape", years: "2008–н.ч." },
     ],
   },
   {
@@ -105,6 +121,7 @@ export const brands: Brand[] = [
       { slug: "astra-j", name: "Astra J", years: "2009–2015" },
       { slug: "insignia", name: "Insignia", years: "2008–н.ч." },
       { slug: "zafira-b", name: "Zafira B", years: "2005–2014" },
+      { slug: "vivaro", name: "Vivaro", years: "2001–н.ч." },
     ],
   },
   {
@@ -114,6 +131,156 @@ export const brands: Brand[] = [
       { slug: "tucson", name: "Tucson", years: "2004–н.ч." },
       { slug: "elantra", name: "Elantra", years: "2010–н.ч." },
       { slug: "sonata", name: "Sonata", years: "2010–н.ч." },
+      { slug: "santa-fe", name: "Santa Fe", years: "2006–н.ч." },
+    ],
+  },
+  {
+    slug: "kia",
+    name: "Kia",
+    models: [
+      { slug: "sportage", name: "Sportage", years: "2004–н.ч." },
+      { slug: "ceed", name: "Ceed", years: "2006–н.ч." },
+      { slug: "optima", name: "Optima", years: "2010–2020" },
+      { slug: "sorento", name: "Sorento", years: "2009–н.ч." },
+    ],
+  },
+  {
+    slug: "nissan",
+    name: "Nissan",
+    models: [
+      { slug: "qashqai", name: "Qashqai", years: "2007–н.ч." },
+      { slug: "rogue-x-trail", name: "Rogue / X-Trail", years: "2014–н.ч." },
+      { slug: "leaf", name: "Leaf", years: "2010–н.ч." },
+    ],
+  },
+  {
+    slug: "mazda",
+    name: "Mazda",
+    models: [
+      { slug: "mazda-6", name: "Mazda 6", years: "2007–н.ч." },
+      { slug: "mazda-3", name: "Mazda 3", years: "2009–н.ч." },
+      { slug: "cx-5", name: "CX-5", years: "2012–н.ч." },
+    ],
+  },
+  {
+    slug: "honda",
+    name: "Honda",
+    models: [
+      { slug: "civic", name: "Civic", years: "2006–н.ч." },
+      { slug: "accord", name: "Accord", years: "2008–н.ч." },
+      { slug: "cr-v", name: "CR-V", years: "2007–н.ч." },
+    ],
+  },
+  {
+    slug: "mitsubishi",
+    name: "Mitsubishi",
+    models: [
+      { slug: "outlander", name: "Outlander", years: "2006–н.ч." },
+      { slug: "lancer-x", name: "Lancer X", years: "2007–2017" },
+      { slug: "pajero", name: "Pajero", years: "2006–н.ч." },
+    ],
+  },
+  {
+    slug: "peugeot",
+    name: "Peugeot",
+    models: [
+      { slug: "308", name: "308", years: "2007–н.ч." },
+      { slug: "3008", name: "3008", years: "2009–н.ч." },
+      { slug: "partner", name: "Partner", years: "2008–н.ч." },
+    ],
+  },
+  {
+    slug: "citroen",
+    name: "Citroën",
+    models: [
+      { slug: "c4", name: "C4", years: "2010–н.ч." },
+      { slug: "berlingo", name: "Berlingo", years: "2008–н.ч." },
+      { slug: "c5", name: "C5", years: "2008–н.ч." },
+    ],
+  },
+  {
+    slug: "volvo",
+    name: "Volvo",
+    models: [
+      { slug: "xc60", name: "XC60", years: "2008–н.ч." },
+      { slug: "xc90", name: "XC90", years: "2002–н.ч." },
+      { slug: "v60", name: "V60", years: "2010–н.ч." },
+    ],
+  },
+  {
+    slug: "subaru",
+    name: "Subaru",
+    models: [
+      { slug: "forester", name: "Forester", years: "2008–н.ч." },
+      { slug: "outback", name: "Outback", years: "2009–н.ч." },
+    ],
+  },
+  {
+    slug: "suzuki",
+    name: "Suzuki",
+    models: [
+      { slug: "vitara", name: "Vitara", years: "2015–н.ч." },
+      { slug: "sx4", name: "SX4", years: "2006–н.ч." },
+    ],
+  },
+  {
+    slug: "chevrolet",
+    name: "Chevrolet",
+    models: [
+      { slug: "aveo", name: "Aveo", years: "2004–н.ч." },
+      { slug: "lacetti", name: "Lacetti", years: "2004–2013" },
+      { slug: "cruze", name: "Cruze", years: "2009–2019" },
+    ],
+  },
+  {
+    slug: "lexus",
+    name: "Lexus",
+    models: [
+      { slug: "rx", name: "RX", years: "2009–н.ч." },
+      { slug: "nx", name: "NX", years: "2014–н.ч." },
+      { slug: "es", name: "ES", years: "2012–н.ч." },
+    ],
+  },
+  {
+    slug: "jeep",
+    name: "Jeep",
+    models: [
+      { slug: "cherokee", name: "Cherokee", years: "2014–н.ч." },
+      { slug: "grand-cherokee", name: "Grand Cherokee", years: "2011–н.ч." },
+      { slug: "compass", name: "Compass", years: "2017–н.ч." },
+    ],
+  },
+  {
+    slug: "dodge",
+    name: "Dodge",
+    models: [
+      { slug: "journey", name: "Journey", years: "2009–2020" },
+      { slug: "charger", name: "Charger", years: "2011–н.ч." },
+    ],
+  },
+  {
+    slug: "tesla",
+    name: "Tesla",
+    models: [
+      { slug: "model-3", name: "Model 3", years: "2017–н.ч." },
+      { slug: "model-y", name: "Model Y", years: "2020–н.ч." },
+      { slug: "model-s", name: "Model S", years: "2012–н.ч." },
+    ],
+  },
+  {
+    slug: "seat",
+    name: "SEAT",
+    models: [
+      { slug: "leon", name: "Leon", years: "2012–н.ч." },
+      { slug: "ibiza", name: "Ibiza", years: "2008–н.ч." },
+    ],
+  },
+  {
+    slug: "fiat",
+    name: "Fiat",
+    models: [
+      { slug: "doblo", name: "Doblo", years: "2005–н.ч." },
+      { slug: "500", name: "500", years: "2007–н.ч." },
     ],
   },
   {

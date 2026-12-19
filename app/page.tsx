@@ -117,13 +117,13 @@ export default async function Home() {
 
           <div className={panel}>
             <div className="flex items-center justify-between mb-2.5">
-              <h2 className="text-sm font-bold text-white">Запчастини за марками</h2>
-              <Link href="/zapchastyny" className="text-xs text-zinc-400 hover:text-white">
-                Каталог →
+              <h2 className="text-sm font-bold text-white">Запчастини за марками ({brands.length})</h2>
+              <Link href="/zapchastyny" className="text-xs text-[#C6FF3D] hover:underline">
+                Усі {brands.length} →
               </Link>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
-              {brands.map((b) => (
+              {brands.slice(0, 12).map((b) => (
                 <Link
                   key={b.slug}
                   href={`/zapchastyny/${b.slug}`}
