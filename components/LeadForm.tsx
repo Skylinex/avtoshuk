@@ -83,6 +83,7 @@ export default function LeadForm({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (status === "sending") return;
     if (kind === "part" && step === 1) {
       goToStep2();
       return;

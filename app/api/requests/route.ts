@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createRequest, listRequests } from "@/lib/requests-store";
+import { getCurrentUser } from "@/lib/auth";
 import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import { checkRateLimit, sanitizeVin, verifySameOrigin } from "@/lib/security";
 
@@ -10,14 +11,23 @@ export async function GET(req: Request) {
   if (limitErr) return limitErr;
 
   const paywall = isPaywallEnabled();
-  const isPro = !paywall || (await hasActiveSubscription());
+  const user = await getCurrentUser();
+  const hasPro = await hasActiveSubscription();
+  const canViewAllContacts =
+    (!paywall && user?.role === "supplier") ||
+    Boolean(user?.isPro) ||
+    hasPro;
+
   const raw = await listRequests();
-  const requests = raw.map((r) => ({
-    ...r,
-    contact: isPro ? r.contact : maskContact(r.contact),
-    contactLocked: !isPro,
-  }));
-  return NextResponse.json({ ok: true, freeMode: !paywall, isPro, requests });
+  const requests = raw.map((r) => {
+    const allowed = canViewAllContacts || (Boolean(user) && user?.id === r.ownerId);
+    return {
+      ...r,
+      contact: allowed ? r.contact : maskContact(r.contact),
+      contactLocked: !allowed,
+    };
+  });
+  return NextResponse.json({ ok: true, freeMode: !paywall, isPro: canViewAllContacts, requests });
 }
 
 export async function POST(req: Request) {

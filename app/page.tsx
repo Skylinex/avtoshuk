@@ -192,8 +192,10 @@ const faqs = [
 
 export default async function Home() {
   const allRequests = await listRequests();
+  const realRequests = allRequests.filter((r) => !r.isDemo);
+  const demoCount = allRequests.length - realRequests.length;
+  const realOffers = realRequests.reduce((s, r) => s + r.offers.length, 0);
   const latestRequests = allRequests.slice(0, 6);
-  const totalOffers = allRequests.reduce((s, r) => s + r.offers.length, 0);
 
   return (
     <div className="space-y-8 sm:space-y-10">
@@ -236,14 +238,21 @@ export default async function Home() {
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-zinc-400">
             <span>
-              <strong className="text-white font-semibold">{allRequests.length}</strong> заявок у стрічці
+              <strong className="text-white font-semibold">{realRequests.length}</strong>{" "}
+              {realRequests.length === 1 ? "реальна заявка" : "реальних заявок"}
             </span>
             <span>
-              <strong className="text-[#C6FF3D] font-semibold">{totalOffers}</strong> пропозицій продавців
+              <strong className="text-[#C6FF3D] font-semibold">{realOffers}</strong>{" "}
+              пропозицій
             </span>
             <span>
               <strong className="text-white font-semibold">0%</strong> комісії
             </span>
+            {demoCount > 0 && (
+              <span className="text-zinc-500">
+                (+ {demoCount} прикладів у стрічці)
+              </span>
+            )}
           </div>
         </div>
 

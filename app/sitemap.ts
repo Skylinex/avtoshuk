@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u("/blog"),
     u("/dlia-biznesu"),
     u("/privacy"),
+    u("/terms"),
     ...obdCodes.map((c) => u(`/pomylky/${c.code.toLowerCase()}`)),
     ...cities.map((c) => u(`/sto/${c.slug}`)),
     ...posts.map((p) => u(`/blog/${p.slug}`)),

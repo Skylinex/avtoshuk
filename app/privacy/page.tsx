@@ -21,7 +21,7 @@ export default function Page() {
       <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 space-y-3">
         <h2 className="text-lg font-bold text-white">2. Як використовуються дані</h2>
         <p>
-          Дані заявки використовуються для того, щоб продавці могли запропонувати ціну та умови постачання. Паролі зберігаються виключно у вигляді криптографічного хешу (`scrypt` із сіллю), а сесії захищені підписаними `HttpOnly`-cookie.
+          Дані заявки використовуються для того, щоб продавці могли запропонувати ціну та умови постачання. Паролі зберігаються виключно у вигляді криптографічного хешу (<code className="text-zinc-200">scrypt</code> із сіллю), а сесії захищені підписаними <code className="text-zinc-200">HttpOnly</code>-cookie.
         </p>
       </section>
 

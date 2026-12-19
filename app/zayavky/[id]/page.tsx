@@ -38,7 +38,7 @@ export default async function Page({ params }: P) {
   const paywall = isPaywallEnabled();
   const user = await getCurrentUser();
   const isPro =
-    !paywall ||
+    (!paywall && user?.role === "supplier") ||
     Boolean(user?.isPro) ||
     (await hasActiveSubscription()) ||
     (Boolean(user) && user?.id === r.ownerId);

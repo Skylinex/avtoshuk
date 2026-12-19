@@ -55,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="text-center text-xs text-zinc-600 pb-8 flex flex-wrap justify-center gap-3">
             <span>© {new Date().getFullYear()} Автошук · Зроблено в Україні 🇺🇦</span>
             <Link href="/privacy" className="hover:text-zinc-300 underline">Політика конфіденційності</Link>
+            <Link href="/terms" className="hover:text-zinc-300 underline">Умови використання</Link>
           </div>
         </footer>
       </body>
