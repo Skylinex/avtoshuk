@@ -152,6 +152,15 @@ export default function RequestBoard({ initial }: { initial: PartRequest[] }) {
                     <span className="px-2 py-0.5 rounded-full bg-[#C6FF3D]/15 text-[#C6FF3D] font-medium">
                       {r.city}
                     </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full font-medium ${
+                        r.status === "open"
+                          ? "bg-emerald-500/15 text-emerald-300"
+                          : "bg-zinc-500/20 text-zinc-400"
+                      }`}
+                    >
+                      {r.status === "open" ? "Відкрита" : "Закрита"}
+                    </span>
                     {bLabel && (
                       <span className="px-2 py-0.5 rounded-full bg-white/10 text-zinc-200 font-medium">
                         {bLabel}

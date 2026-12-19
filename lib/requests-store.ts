@@ -46,83 +46,278 @@ const FALLBACK_FILE = path.join(
   "avtoshuk-requests.json"
 );
 
+const OLD_DEMO_IDS = ["demo-octavia-a7", "demo-passat-b6", "demo-megane-3"];
+
 const SEED_REQUESTS: PartRequest[] = [
   {
-    id: "demo-octavia-a7",
+    id: "ex-skoda-brakes",
     car: "Skoda Octavia A7 2016 1.6 TDI",
-    vin: "TMBJG7NE7G0123456",
-    part: "Передні гальмівні колодки + диски (комплект)",
+    vin: "",
+    part: "Комплект передніх гальмівних колодок + диски",
     city: "Київ",
-    contact: "@demo_driver_kyiv",
+    contact: "@example_driver_1",
     status: "open",
     isDemo: true,
     ownerId: null,
-    createdAt: new Date(Date.now() - 1000 * 60 * 35).toISOString(),
+    createdAt: new Date(Date.now() - 1000 * 60 * 28).toISOString(),
     offers: [
       {
-        id: "off-1",
-        requestId: "demo-octavia-a7",
-        supplierName: "AutoParts Київ (приклад)",
-        price: 3450,
+        id: "ex-off-1",
+        requestId: "ex-skoda-brakes",
+        supplierName: "Магазин (приклад)",
+        price: 3650,
         condition: "new",
         availability: "В наявності",
-        comment: "TRW або Bosch, відправимо сьогодні Новою поштою або самовивіз.",
-        contact: "@autoparts_demo",
+        comment: "TRW або Bosch, нові в упаковці. Перевіримо сумісність по VIN перед відправкою.",
+        contact: "@example_shop_1",
         supplierId: null,
-        createdAt: new Date(Date.now() - 1000 * 60 * 24).toISOString(),
+        createdAt: new Date(Date.now() - 1000 * 60 * 20).toISOString(),
       },
       {
-        id: "off-2",
-        requestId: "demo-octavia-a7",
-        supplierName: "VAG Garage (приклад)",
-        price: 3180,
+        id: "ex-off-2",
+        requestId: "ex-skoda-brakes",
+        supplierName: "СТО-Партнер (приклад)",
+        price: 3390,
         condition: "new",
         availability: "1–2 дні",
-        comment: "Ferodo Premiere + диски Zimmermann. Перевіримо по VIN перед відправкою.",
-        contact: "+380 67 000 00 12",
+        comment: "Ferodo + Zimmermann, відправка Новою поштою або самовивіз.",
+        contact: "+380 00 000 00 02",
         supplierId: null,
-        createdAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
+        createdAt: new Date(Date.now() - 1000 * 60 * 11).toISOString(),
       },
     ],
   },
   {
-    id: "demo-passat-b6",
-    car: "Volkswagen Passat B6 2008 2.0 TDI",
-    vin: "",
-    part: "Права передня фара (галоген, європейка)",
-    city: "Львів",
-    contact: "+380 50 000 00 21",
-    status: "open",
-    isDemo: true,
-    ownerId: null,
-    createdAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-    offers: [
-      {
-        id: "off-3",
-        requestId: "demo-passat-b6",
-        supplierName: "Розборка VAG Захід (приклад)",
-        price: 2600,
-        condition: "used",
-        availability: "В наявності",
-        comment: "Оригінал Valeo з Європи, кріплення цілі, скло без тріщин. Фото скину в Telegram.",
-        contact: "@vag_lviv_demo",
-        supplierId: null,
-        createdAt: new Date(Date.now() - 1000 * 60 * 80).toISOString(),
-      },
-    ],
-  },
-  {
-    id: "demo-megane-3",
+    id: "ex-renault-timing",
     car: "Renault Megane 3 2012 1.5 dCi",
     vin: "",
-    part: "Комплект ГРМ з помпою + ремінь генератора",
-    city: "Дніпро",
-    contact: "@demo_megane",
+    part: "Комплект ременя ГРМ з помпою та роликами",
+    city: "Львів",
+    contact: "@example_driver_2",
     status: "open",
     isDemo: true,
     ownerId: null,
-    createdAt: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
+    createdAt: new Date(Date.now() - 1000 * 60 * 75).toISOString(),
+    offers: [
+      {
+        id: "ex-off-3",
+        requestId: "ex-renault-timing",
+        supplierName: "АвтоДеталь (приклад)",
+        price: 4150,
+        condition: "new",
+        availability: "В наявності",
+        comment: "Gates або Continental (ContiTech), повний комплект із помпою.",
+        contact: "+380 00 000 00 03",
+        supplierId: null,
+        createdAt: new Date(Date.now() - 1000 * 60 * 48).toISOString(),
+      },
+      {
+        id: "ex-off-4",
+        requestId: "ex-renault-timing",
+        supplierName: "Renault Сервіс (приклад)",
+        price: 3980,
+        condition: "new",
+        availability: "1–2 дні",
+        comment: "Оригінал Renault або INA, гарантія 12 міс. за умови встановлення на СТО.",
+        contact: "@example_shop_2",
+        supplierId: null,
+        createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+      },
+    ],
+  },
+  {
+    id: "ex-vw-headlight",
+    car: "Volkswagen Passat B7 2013 2.0 TDI",
+    vin: "",
+    part: "Права передня фара (галоген, європейка)",
+    city: "Дніпро",
+    contact: "@example_driver_3",
+    status: "open",
+    isDemo: true,
+    ownerId: null,
+    createdAt: new Date(Date.now() - 1000 * 60 * 140).toISOString(),
+    offers: [
+      {
+        id: "ex-off-5",
+        requestId: "ex-vw-headlight",
+        supplierName: "Розборка VAG (приклад)",
+        price: 4200,
+        condition: "used",
+        availability: "В наявності",
+        comment: "Оригінал Valeo з Європи, кріплення цілі, скло прозоре. Дамо 14 днів на перевірку.",
+        contact: "@example_razborka_1",
+        supplierId: null,
+        createdAt: new Date(Date.now() - 1000 * 60 * 95).toISOString(),
+      },
+    ],
+  },
+  {
+    id: "ex-toyota-battery",
+    car: "Toyota RAV4 2015 2.0 бензин",
+    vin: "",
+    part: "Акумулятор 60–65 Ah (азійський корпус)",
+    city: "Одеса",
+    contact: "+380 00 000 00 04",
+    status: "open",
+    isDemo: true,
+    ownerId: null,
+    createdAt: new Date(Date.now() - 1000 * 60 * 210).toISOString(),
+    offers: [
+      {
+        id: "ex-off-6",
+        requestId: "ex-toyota-battery",
+        supplierName: "АКБ Центр (приклад)",
+        price: 3400,
+        condition: "new",
+        availability: "В наявності",
+        comment: "Exide Premium або Varta Blue Dynamic, свіжа дата виробництва, гарантія 2 роки.",
+        contact: "+380 00 000 00 06",
+        supplierId: null,
+        createdAt: new Date(Date.now() - 1000 * 60 * 150).toISOString(),
+      },
+    ],
+  },
+  {
+    id: "ex-hyundai-shocks",
+    car: "Hyundai Tucson 2016 2.0 CRDi",
+    vin: "",
+    part: "Пара задніх амортизаторів + пильники/відбійники",
+    city: "Харків",
+    contact: "@example_driver_5",
+    status: "open",
+    isDemo: true,
+    ownerId: null,
+    createdAt: new Date(Date.now() - 1000 * 60 * 290).toISOString(),
     offers: [],
+  },
+  {
+    id: "ex-ford-oil-kit",
+    car: "Ford Focus 3 2014 1.6 бензин",
+    vin: "",
+    part: "Комплект для ТО: олива 5W-30 (5 л) + 4 фільтри",
+    city: "Вінниця",
+    contact: "@example_driver_6",
+    status: "closed",
+    isDemo: true,
+    ownerId: null,
+    createdAt: new Date(Date.now() - 1000 * 60 * 420).toISOString(),
+    offers: [
+      {
+        id: "ex-off-7",
+        requestId: "ex-ford-oil-kit",
+        supplierName: "Оливи & Фільтри (приклад)",
+        price: 2290,
+        condition: "new",
+        availability: "В наявності",
+        comment: "Олива з допуском Ford + фільтри MANN / Mahle (масляний, повітряний, салонний).",
+        contact: "@example_shop_3",
+        supplierId: null,
+        createdAt: new Date(Date.now() - 1000 * 60 * 380).toISOString(),
+      },
+      {
+        id: "ex-off-8",
+        requestId: "ex-ford-oil-kit",
+        supplierName: "АвтоСклад (приклад)",
+        price: 2150,
+        condition: "new",
+        availability: "В наявності",
+        comment: "Зібрали комплект під ваш двигун, відправка в день замовлення.",
+        contact: "+380 00 000 00 08",
+        supplierId: null,
+        createdAt: new Date(Date.now() - 1000 * 60 * 350).toISOString(),
+      },
+    ],
+  },
+  {
+    id: "ex-bmw-thermostat",
+    car: "BMW 3 Series E90 2009 2.0d",
+    vin: "",
+    part: "Основний термостат + антифриз (помилка P0128)",
+    city: "Полтава",
+    contact: "@example_driver_7",
+    status: "open",
+    isDemo: true,
+    ownerId: null,
+    createdAt: new Date(Date.now() - 1000 * 60 * 510).toISOString(),
+    offers: [
+      {
+        id: "ex-off-9",
+        requestId: "ex-bmw-thermostat",
+        supplierName: "Bimmer Parts (приклад)",
+        price: 1850,
+        condition: "new",
+        availability: "В наявності",
+        comment: "Mahle / Behr — те саме, що йде в оригіналі, плюс концентрат G11.",
+        contact: "@example_bmw_1",
+        supplierId: null,
+        createdAt: new Date(Date.now() - 1000 * 60 * 440).toISOString(),
+      },
+    ],
+  },
+  {
+    id: "ex-opel-clutch",
+    car: "Opel Astra J 2011 1.7 CDTI",
+    vin: "",
+    part: "Комплект зчеплення (диск, корзина, вижимний)",
+    city: "Запоріжжя",
+    contact: "+380 00 000 00 09",
+    status: "open",
+    isDemo: true,
+    ownerId: null,
+    createdAt: new Date(Date.now() - 1000 * 60 * 640).toISOString(),
+    offers: [],
+  },
+  {
+    id: "ex-nissan-plugs",
+    car: "Nissan Qashqai 2013 2.0 бензин",
+    vin: "",
+    part: "Комплект іридієвих свічок запалювання (4 шт.)",
+    city: "Івано-Франківськ",
+    contact: "@example_driver_9",
+    status: "closed",
+    isDemo: true,
+    ownerId: null,
+    createdAt: new Date(Date.now() - 1000 * 60 * 900).toISOString(),
+    offers: [
+      {
+        id: "ex-off-10",
+        requestId: "ex-nissan-plugs",
+        supplierName: "Japan Auto (приклад)",
+        price: 1680,
+        condition: "new",
+        availability: "В наявності",
+        comment: "NGK або Denso Iridium, оригінал — перевірені за каталогом Nissan.",
+        contact: "@example_japan_1",
+        supplierId: null,
+        createdAt: new Date(Date.now() - 1000 * 60 * 840).toISOString(),
+      },
+    ],
+  },
+  {
+    id: "ex-mazda-alternator",
+    car: "Mazda CX-5 2016 2.5 SkyActiv",
+    vin: "",
+    part: "Генератор або реле-регулятор (б/у чи новий)",
+    city: "Рівне",
+    contact: "@example_driver_10",
+    status: "open",
+    isDemo: true,
+    ownerId: null,
+    createdAt: new Date(Date.now() - 1000 * 60 * 1120).toISOString(),
+    offers: [
+      {
+        id: "ex-off-11",
+        requestId: "ex-mazda-alternator",
+        supplierName: "Автоелектрика (приклад)",
+        price: 4800,
+        condition: "used",
+        availability: "1–2 дні",
+        comment: "Відновлений оригінал після стенду, замінені підшипники та щітки.",
+        contact: "+380 00 000 00 11",
+        supplierId: null,
+        createdAt: new Date(Date.now() - 1000 * 60 * 990).toISOString(),
+      },
+    ],
   },
 ];
 
@@ -132,21 +327,21 @@ async function ensureSeeded() {
   await ensureDbSchema();
   if (seededCheckDone) return;
   const p = getPool();
-  const countRes = await p.query("SELECT COUNT(*)::int AS cnt FROM part_requests");
-  if (countRes.rows[0]?.cnt === 0) {
-    for (const r of SEED_REQUESTS) {
+  // Remove legacy demo entries
+  await p.query("DELETE FROM part_requests WHERE id = ANY($1::text[])", [OLD_DEMO_IDS]);
+  // Ensure clearly marked example entries exist without touching real user rows
+  for (const r of SEED_REQUESTS) {
+    await p.query(
+      `INSERT INTO part_requests (id, car, vin, part, city, contact, status, is_demo, owner_id, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
+      [r.id, r.car, r.vin, r.part, r.city, r.contact, r.status, true, null, r.createdAt]
+    );
+    for (const o of r.offers) {
       await p.query(
-        `INSERT INTO part_requests (id, car, vin, part, city, contact, status, is_demo, owner_id, created_at)
+        `INSERT INTO part_offers (id, request_id, supplier_name, price, condition, availability, comment, contact, supplier_id, created_at)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
-        [r.id, r.car, r.vin, r.part, r.city, r.contact, r.status, Boolean(r.isDemo), null, r.createdAt]
+        [o.id, o.requestId, o.supplierName, o.price, o.condition, o.availability, o.comment, o.contact, null, o.createdAt]
       );
-      for (const o of r.offers) {
-        await p.query(
-          `INSERT INTO part_offers (id, request_id, supplier_name, price, condition, availability, comment, contact, supplier_id, created_at)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
-          [o.id, o.requestId, o.supplierName, o.price, o.condition, o.availability, o.comment, o.contact, null, o.createdAt]
-        );
-      }
     }
   }
   seededCheckDone = true;
