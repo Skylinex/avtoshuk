@@ -36,6 +36,7 @@ export async function ensureDbSchema(): Promise<void> {
       is_pro BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
     CREATE TABLE IF NOT EXISTS part_requests (
       id TEXT PRIMARY KEY,
       car TEXT NOT NULL,
@@ -49,12 +50,17 @@ export async function ensureDbSchema(): Promise<void> {
       condition_pref TEXT NOT NULL DEFAULT 'any',
       budget TEXT NOT NULL DEFAULT '',
       delivery_pref TEXT NOT NULL DEFAULT 'Нова пошта',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      accepted_offer_id TEXT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     ALTER TABLE part_requests ADD COLUMN IF NOT EXISTS owner_id TEXT NULL;
     ALTER TABLE part_requests ADD COLUMN IF NOT EXISTS condition_pref TEXT NOT NULL DEFAULT 'any';
     ALTER TABLE part_requests ADD COLUMN IF NOT EXISTS budget TEXT NOT NULL DEFAULT '';
     ALTER TABLE part_requests ADD COLUMN IF NOT EXISTS delivery_pref TEXT NOT NULL DEFAULT 'Нова пошта';
+    ALTER TABLE part_requests ADD COLUMN IF NOT EXISTS accepted_offer_id TEXT NULL;
+    ALTER TABLE part_requests ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
     CREATE TABLE IF NOT EXISTS part_offers (
       id TEXT PRIMARY KEY,
       request_id TEXT NOT NULL REFERENCES part_requests(id) ON DELETE CASCADE,
@@ -67,11 +73,14 @@ export async function ensureDbSchema(): Promise<void> {
       comment TEXT NOT NULL DEFAULT '',
       contact TEXT NOT NULL,
       supplier_id TEXT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     ALTER TABLE part_offers ADD COLUMN IF NOT EXISTS supplier_id TEXT NULL;
     ALTER TABLE part_offers ADD COLUMN IF NOT EXISTS warranty TEXT NOT NULL DEFAULT '';
     ALTER TABLE part_offers ADD COLUMN IF NOT EXISTS delivery TEXT NOT NULL DEFAULT 'Нова пошта';
+    ALTER TABLE part_offers ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending';
+
     CREATE TABLE IF NOT EXISTS reports (
       id TEXT PRIMARY KEY,
       target_type TEXT NOT NULL,
@@ -80,6 +89,30 @@ export async function ensureDbSchema(): Promise<void> {
       comment TEXT NOT NULL DEFAULT '',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    -- Marketplace Engine 2.1: immutable event history & notifications
+    CREATE TABLE IF NOT EXISTS request_events (
+      id TEXT PRIMARY KEY,
+      request_id TEXT NOT NULL REFERENCES part_requests(id) ON DELETE CASCADE,
+      actor_id TEXT NULL,
+      event_type TEXT NOT NULL,
+      summary TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_request_events_req ON request_events (request_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS notifications (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      href TEXT NOT NULL DEFAULT '/',
+      dedupe_key TEXT UNIQUE NULL,
+      is_read BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, is_read, created_at DESC);
   `);
   schemaReady = true;
 }

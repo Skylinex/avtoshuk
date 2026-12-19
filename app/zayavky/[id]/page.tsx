@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRequestById } from "@/lib/requests-store";
 import { getCurrentUser } from "@/lib/auth";
+import { listRequestEvents } from "@/lib/marketplace";
 import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import OfferForm from "@/components/OfferForm";
+import OfferDecisionButtons from "@/components/OfferDecisionButtons";
 import ContactGate from "@/components/ContactGate";
 import ReportButton from "@/components/ReportButton";
 import RequestViewTracker from "@/components/RequestViewTracker";
@@ -43,8 +45,17 @@ export default async function Page({ params }: P) {
     (await hasActiveSubscription()) ||
     (Boolean(user) && user?.id === r.ownerId);
   const visibleContact = isPro ? r.contact : maskContact(r.contact);
+  const isOwner = Boolean(user && r.ownerId && user.id === r.ownerId);
   const sortedOffers = [...r.offers].sort((a, b) => a.price - b.price);
   const bestPrice = sortedOffers.length ? sortedOffers[0].price : null;
+  const events = await listRequestEvents(r.id);
+
+  const OFFER_STATUS_BADGE: Record<string, { label: string; cls: string }> = {
+    pending: { label: "Активна", cls: "bg-[#168FE0]/12 text-[#0f7cc7]" },
+    accepted: { label: "✓ Прийнято", cls: "bg-[#16B887]/15 text-[#0E8763] font-semibold" },
+    rejected: { label: "Відхилено", cls: "bg-[#F1F5F9] text-[#64748B]" },
+    withdrawn: { label: "Відкликано", cls: "bg-amber-50 text-amber-700" },
+  };
 
   return (
     <div className="max-w-3xl space-y-5">
@@ -177,6 +188,9 @@ export default async function Page({ params }: P) {
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#334155]">
                       {o.condition === "used" ? "Б/у" : "Нова"}
                     </span>
+                    <span className={`text-[11px] px-2 py-0.5 rounded-full ${(OFFER_STATUS_BADGE[o.status ?? "pending"] ?? OFFER_STATUS_BADGE.pending).cls}`}>
+                      {(OFFER_STATUS_BADGE[o.status ?? "pending"] ?? OFFER_STATUS_BADGE.pending).label}
+                    </span>
                     <span className="text-[11px] text-[#64748B]">{o.availability}</span>
                   </div>
                   <div className="text-xl font-extrabold text-[#168FE0]">
@@ -185,6 +199,14 @@ export default async function Page({ params }: P) {
                 </div>
 
                 {o.comment && <p className="text-sm text-[#1E293B] leading-relaxed">{o.comment}</p>}
+
+                <OfferDecisionButtons
+                  requestId={r.id}
+                  offerId={o.id}
+                  status={o.status ?? "pending"}
+                  canDecide={isOwner}
+                  canWithdraw={Boolean(user && o.supplierId && user.id === o.supplierId)}
+                />
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] text-xs text-[#64748B]">
                   <div className="flex flex-wrap items-center gap-3">
@@ -203,6 +225,27 @@ export default async function Page({ params }: P) {
           </div>
         )}
       </section>
+
+      {events.length > 0 && (
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3">
+          <h2 className="text-sm font-bold text-[#101C2C]">Історія змін заявки</h2>
+          <ol className="space-y-2 text-xs">
+            {events.map((evt) => (
+              <li key={evt.id} className="flex flex-wrap items-center justify-between gap-2 border-b last:border-b-0 border-[#E2E8F0] pb-2 last:pb-0">
+                <span className="text-[#334155]">{evt.summary}</span>
+                <span className="text-[#64748B] shrink-0">
+                  {new Date(evt.createdAt).toLocaleString("uk-UA", {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <OfferForm requestId={r.id} />
     </div>

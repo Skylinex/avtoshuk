@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { countUnreadNotifications } from "@/lib/marketplace";
 import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import { listOffersBySupplier, listRequests } from "@/lib/requests-store";
 import { LogoutButton } from "@/components/AccountActions";
@@ -19,11 +20,14 @@ export default async function Page() {
   if (user.role === "buyer") redirect("/cabinet");
 
   const paywall = isPaywallEnabled();
-  const hasCookiePro = await hasActiveSubscription();
+  const [hasCookiePro, allRequests, myOffers, unreadCount] = await Promise.all([
+    hasActiveSubscription(),
+    listRequests(),
+    listOffersBySupplier(user.id),
+    countUnreadNotifications(user.id),
+  ]);
   const isPro = !paywall || user.isPro || hasCookiePro;
-  const allRequests = await listRequests();
   const openRequests = allRequests.filter((r) => r.status === "open");
-  const myOffers = await listOffersBySupplier(user.id);
 
   return (
     <div className="space-y-6">
@@ -44,12 +48,23 @@ export default async function Page() {
             </span>
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/notifications"
+            className="inline-flex items-center gap-1.5 min-h-[40px] border border-[#E2E8F0] bg-white hover:border-[#168FE0] text-sm font-medium px-3.5 py-2 rounded-[10px] transition"
+          >
+            Сповіщення
+            {unreadCount > 0 && (
+              <span className="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-[#168FE0] text-white leading-none">
+                {unreadCount}
+              </span>
+            )}
+          </Link>
           <Link
             href="/zayavky"
-            className="border text-sm font-medium px-4 py-2 rounded-xl hover:bg-[#F1F5F9] transition"
+            className="border border-[#E2E8F0] bg-white text-sm font-medium px-4 py-2 rounded-[10px] hover:bg-[#F1F5F9] transition"
           >
-            Дашборд заявок
+            Біржа заявок
           </Link>
           <LogoutButton />
         </div>
@@ -115,7 +130,28 @@ export default async function Page() {
                 className="flex flex-wrap items-center justify-between gap-3 bg-white border rounded-2xl p-4 hover:border-[#168FE0]/60 transition"
               >
                 <div>
-                  <div className="font-semibold text-sm">{o.requestPart}</div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-sm">{o.requestPart}</span>
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                        o.status === "accepted"
+                          ? "bg-[#16B887]/15 text-[#0E8763]"
+                          : o.status === "rejected"
+                            ? "bg-[#F1F5F9] text-[#64748B]"
+                            : o.status === "withdrawn"
+                              ? "bg-amber-50 text-amber-700"
+                              : "bg-[#168FE0]/12 text-[#0f7cc7]"
+                      }`}
+                    >
+                      {o.status === "accepted"
+                        ? "✓ Прийнято"
+                        : o.status === "rejected"
+                          ? "Відхилено"
+                          : o.status === "withdrawn"
+                            ? "Відкликано"
+                            : "Очікує"}
+                    </span>
+                  </div>
                   <div className="text-xs text-[#64748B]">
                     {o.requestCar} · {o.requestCity} · {o.condition === "used" ? "Б/у" : "Нова"}
                   </div>

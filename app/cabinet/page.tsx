@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { countUnreadNotifications } from "@/lib/marketplace";
 import { listRequestsByOwner } from "@/lib/requests-store";
 import { LogoutButton, ToggleRequestStatus } from "@/components/AccountActions";
 
@@ -16,7 +17,10 @@ export default async function Page() {
   if (!user) redirect("/auth?role=buyer");
   if (user.role === "supplier") redirect("/supplier");
 
-  const requests = await listRequestsByOwner(user.id);
+  const [requests, unreadCount] = await Promise.all([
+    listRequestsByOwner(user.id),
+    countUnreadNotifications(user.id),
+  ]);
   const totalOffers = requests.reduce((sum, r) => sum + r.offers.length, 0);
 
   return (
@@ -31,10 +35,21 @@ export default async function Page() {
             {user.email} · {user.city}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/notifications"
+            className="inline-flex items-center gap-1.5 min-h-[40px] border border-[#E2E8F0] bg-white hover:border-[#168FE0] text-sm font-medium px-3.5 py-2 rounded-[10px] transition"
+          >
+            Сповіщення
+            {unreadCount > 0 && (
+              <span className="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-[#168FE0] text-white leading-none">
+                {unreadCount}
+              </span>
+            )}
+          </Link>
           <Link
             href="/zapyt"
-            className="bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold px-4 py-2 rounded-xl transition"
+            className="bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold px-4 py-2 rounded-[10px] transition"
           >
             + Нова заявка
           </Link>

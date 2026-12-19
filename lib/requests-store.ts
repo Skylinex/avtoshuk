@@ -4,6 +4,7 @@ import crypto from "crypto";
 import { ensureDbSchema, getPool, isDbConfigured as isDbConfiguredShared } from "@/lib/db";
 
 export type OfferCondition = "new" | "used";
+export type OfferStatus = "pending" | "accepted" | "rejected" | "withdrawn";
 
 export type PartOffer = {
   id: string;
@@ -17,6 +18,7 @@ export type PartOffer = {
   comment: string;
   contact: string;
   supplierId?: string | null;
+  status?: OfferStatus;
   createdAt: string;
 };
 
@@ -33,6 +35,7 @@ export type PartRequest = {
   conditionPref?: string;
   budget?: string;
   deliveryPref?: string;
+  acceptedOfferId?: string | null;
   createdAt: string;
   offers: PartOffer[];
 };
@@ -386,14 +389,18 @@ export async function listRequests(): Promise<PartRequest[]> {
     await ensureSeeded();
     const p = getPool();
     const reqs = await p.query(
-      "SELECT id, car, vin, part, city, contact, status, is_demo, owner_id, condition_pref, budget, delivery_pref, created_at FROM part_requests ORDER BY created_at DESC LIMIT 100"
+      "SELECT id, car, vin, part, city, contact, status, is_demo, owner_id, condition_pref, budget, delivery_pref, accepted_offer_id, created_at FROM part_requests ORDER BY created_at DESC LIMIT 100"
     );
     const offs = await p.query(
-      "SELECT id, request_id, supplier_name, price, condition, availability, warranty, delivery, comment, contact, supplier_id, created_at FROM part_offers ORDER BY price ASC, created_at ASC"
+      "SELECT id, request_id, supplier_name, price, condition, availability, warranty, delivery, comment, contact, supplier_id, status, created_at FROM part_offers ORDER BY price ASC, created_at ASC"
     );
     const byReq = new Map<string, PartOffer[]>();
     for (const o of offs.rows) {
       const list = byReq.get(o.request_id) ?? [];
+      const st: OfferStatus =
+        o.status === "accepted" || o.status === "rejected" || o.status === "withdrawn"
+          ? o.status
+          : "pending";
       list.push({
         id: o.id,
         requestId: o.request_id,
@@ -406,6 +413,7 @@ export async function listRequests(): Promise<PartRequest[]> {
         comment: o.comment,
         contact: o.contact,
         supplierId: o.supplier_id ?? null,
+        status: st,
         createdAt: new Date(o.created_at).toISOString(),
       });
       byReq.set(o.request_id, list);
@@ -423,6 +431,7 @@ export async function listRequests(): Promise<PartRequest[]> {
       conditionPref: r.condition_pref || "any",
       budget: r.budget || "",
       deliveryPref: r.delivery_pref || "Нова пошта",
+      acceptedOfferId: r.accepted_offer_id ?? null,
       createdAt: new Date(r.created_at).toISOString(),
       offers: byReq.get(r.id) ?? [],
     }));

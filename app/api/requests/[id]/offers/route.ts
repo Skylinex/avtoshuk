@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { addOffer } from "@/lib/requests-store";
+import { addOffer, getRequestById } from "@/lib/requests-store";
+import { createNotification, recordRequestEvent } from "@/lib/marketplace";
 import { getCurrentUser } from "@/lib/auth";
 import { checkRateLimit, verifySameOrigin } from "@/lib/security";
 
@@ -36,6 +37,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
+    const existingReq = await getRequestById(id);
+    if (!existingReq) {
+      return NextResponse.json({ ok: false, error: "Заявку не знайдено." }, { status: 404 });
+    }
+
     const user = await getCurrentUser();
     const offer = await addOffer(id, {
       supplierName,
@@ -51,6 +57,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (!offer) {
       return NextResponse.json({ ok: false, error: "Заявку не знайдено." }, { status: 404 });
+    }
+
+    await recordRequestEvent({
+      requestId: id,
+      actorId: user?.id ?? null,
+      eventType: "offer_created",
+      summary: `Нова пропозиція від ${offer.supplierName}: ${offer.price.toLocaleString("uk-UA")} ₴ (${offer.condition === "used" ? "б/у" : "нова"}).`,
+    });
+
+    if (existingReq.ownerId && existingReq.ownerId !== user?.id) {
+      await createNotification({
+        userId: existingReq.ownerId,
+        kind: "new_offer",
+        title: `Нова пропозиція: ${offer.price.toLocaleString("uk-UA")} ₴`,
+        body: `${offer.supplierName} відповів на вашу заявку «${existingReq.part}».`,
+        href: `/zayavky/${id}`,
+        dedupeKey: `new_offer:${offer.id}`,
+      });
     }
 
     return NextResponse.json({ ok: true, offer }, { status: 201 });
