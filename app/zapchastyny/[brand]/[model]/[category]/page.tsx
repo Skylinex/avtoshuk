@@ -41,17 +41,17 @@ export default async function Page({ params }: P) {
   return (
     <div className="space-y-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <nav className="text-sm text-slate-500"><Link href="/zapchastyny">Запчастини</Link> / <Link href={`/zapchastyny/${b.slug}`}>{b.name}</Link> / <Link href={`/zapchastyny/${b.slug}/${m.slug}`}>{m.name}</Link> / {c.name}</nav>
+      <nav className="text-sm text-zinc-400"><Link href="/zapchastyny">Запчастини</Link> / <Link href={`/zapchastyny/${b.slug}`}>{b.name}</Link> / <Link href={`/zapchastyny/${b.slug}/${m.slug}`}>{m.name}</Link> / {c.name}</nav>
       <h1 className="text-2xl font-bold">{c.name} {b.name} {m.name}</h1>
-      <p className="text-slate-700">{c.tip}</p>
+      <p className="text-zinc-400">{c.tip}</p>
 
       <section>
         <h2 className="text-lg font-semibold mb-3">Оголошення</h2>
         {listings.length ? (
           <div className="grid md:grid-cols-3 gap-4">{listings.map((l) => <ListingCard key={l.id} l={l} />)}</div>
         ) : (
-          <div className="bg-white border rounded-xl p-5 text-slate-600">
-            Поки що немає оголошень. <Link href="/ogoloshennia/nove" className="text-orange-700 font-medium">Подайте перше безкоштовно →</Link>
+          <div className="bg-white/[0.04] border rounded-2xl p-5 text-zinc-400">
+            Поки що немає оголошень. <Link href="/ogoloshennia/nove" className="text-[#C6FF3D] font-medium">Подайте перше безкоштовно →</Link>
           </div>
         )}
       </section>
@@ -60,9 +60,9 @@ export default async function Page({ params }: P) {
         <h2 className="text-lg font-semibold mb-3">Розборки, СТО й магазини {b.name}</h2>
         <div className="grid md:grid-cols-2 gap-4">
           {shops.map((s) => (
-            <Link key={s.slug} href={`/business/${s.slug}`} className="bg-white border rounded-xl p-4 hover:border-orange-500">
+            <Link key={s.slug} href={`/business/${s.slug}`} className="bg-white/[0.04] border rounded-2xl p-4 hover:border-[#C6FF3D]/60">
               <div className="font-semibold">{s.name}</div>
-              <div className="text-sm text-slate-500">{cities.find((x) => x.slug === s.city)?.name}</div>
+              <div className="text-sm text-zinc-400">{cities.find((x) => x.slug === s.city)?.name}</div>
             </Link>
           ))}
         </div>
@@ -71,7 +71,7 @@ export default async function Page({ params }: P) {
       <section>
         <h2 className="text-lg font-semibold mb-3">Часті питання</h2>
         {faq.map((f) => (
-          <details key={f.q} className="bg-white border rounded-lg p-3 mb-2"><summary className="font-medium cursor-pointer">{f.q}</summary><p className="mt-2 text-slate-700">{f.a}</p></details>
+          <details key={f.q} className="bg-white/[0.04] border rounded-lg p-3 mb-2"><summary className="font-medium cursor-pointer">{f.q}</summary><p className="mt-2 text-zinc-400">{f.a}</p></details>
         ))}
       </section>
     </div>

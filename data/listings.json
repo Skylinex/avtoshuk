@@ -1,4 +1,4 @@
 [
-  { "id": "demo1", "title": "Передні гальмівні колодки Octavia A7 (б/у, 80%)", "price": 600, "brand": "skoda", "model": "octavia-a7", "city": "kyiv", "description": "Тестове оголошення. Знімали з авто 2016 року.", "phone": "+380 50 000 00 00", "top": true, "createdAt": "2026-12-19T10:00:00.000Z" },
+  { "id": "demo1", "title": "Передні гальмівні колодки Octavia A7, б/у 80%", "price": 600, "brand": "skoda", "model": "octavia-a7", "city": "kyiv", "description": "Тестове оголошення. Знімали з авто 2016 року.", "phone": "+380 50 000 00 00", "top": true, "createdAt": "2026-12-19T10:00:00.000Z" },
   { "id": "demo2", "title": "Двері передні ліві Passat B6", "price": 2500, "brand": "volkswagen", "model": "passat-b6", "city": "lviv", "description": "Тестове оголошення. Колір сірий металік.", "phone": "+380 50 000 00 00", "top": false, "createdAt": "2026-12-18T10:00:00.000Z" }
 ]

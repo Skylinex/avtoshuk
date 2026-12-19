@@ -27,13 +27,13 @@ export default async function Page({ params }: P) {
   return (
     <div className="max-w-2xl space-y-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <nav className="text-sm text-slate-500"><Link href={`/sto/${city.slug}`}>{typeLabels[b.type]} {city.in}</Link> / {b.name}</nav>
+      <nav className="text-sm text-zinc-400"><Link href={`/sto/${city.slug}`}>{typeLabels[b.type]} {city.in}</Link> / {b.name}</nav>
       <h1 className="text-2xl font-bold">{b.name}</h1>
-      <div className="bg-white border rounded-xl p-5 space-y-2">
+      <div className="bg-white/[0.04] border rounded-2xl p-5 space-y-2">
         <p>{b.description}</p>
         <p><b>Адреса:</b> {b.address}, {city.name}</p>
-        {b.premium ? <p><b>Телефон:</b> <a className="text-orange-700" href={`tel:${b.phone.replace(/\s/g, "")}`}>{b.phone}</a></p>
-          : <p className="text-sm text-slate-500">Телефон доступний у платній картці.</p>}
+        {b.premium ? <p><b>Телефон:</b> <a className="text-[#C6FF3D]" href={`tel:${b.phone.replace(/\s/g, "")}`}>{b.phone}</a></p>
+          : <p className="text-sm text-zinc-400">Телефон доступний у платній картці.</p>}
         {b.services.length > 0 && <p><b>Послуги:</b> {b.services.join(", ")}</p>}
         {b.brands.length > 0 && <p><b>Марки:</b> {b.brands.map((s) => brandBySlug(s)?.name).join(", ")}</p>}
       </div>

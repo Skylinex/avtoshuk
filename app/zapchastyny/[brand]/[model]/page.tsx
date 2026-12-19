@@ -25,12 +25,12 @@ export default async function Page({ params }: P) {
   const { b, m } = r;
   return (
     <div>
-      <nav className="text-sm text-slate-500 mb-3"><Link href="/zapchastyny">Запчастини</Link> / <Link href={`/zapchastyny/${b.slug}`}>{b.name}</Link> / {m.name}</nav>
+      <nav className="text-sm text-zinc-400 mb-3"><Link href="/zapchastyny">Запчастини</Link> / <Link href={`/zapchastyny/${b.slug}`}>{b.name}</Link> / {m.name}</nav>
       <h1 className="text-2xl font-bold mb-1">Запчастини {b.name} {m.name}</h1>
-      <p className="text-slate-600 mb-4">Роки випуску: {m.years}. Оберіть категорію запчастин.</p>
+      <p className="text-zinc-400 mb-4">Роки випуску: {m.years}. Оберіть категорію запчастин.</p>
       <div className="grid md:grid-cols-3 gap-4">
         {categories.map((c) => (
-          <Link key={c.slug} href={`/zapchastyny/${b.slug}/${m.slug}/${c.slug}`} className="bg-white border rounded-xl p-4 hover:border-orange-500 font-medium">{c.name}</Link>
+          <Link key={c.slug} href={`/zapchastyny/${b.slug}/${m.slug}/${c.slug}`} className="bg-white/[0.04] border rounded-2xl p-4 hover:border-[#C6FF3D]/60 font-medium">{c.name}</Link>
         ))}
       </div>
     </div>

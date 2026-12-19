@@ -18,7 +18,7 @@ async function create(fd: FormData) {
   redirect(`/ogoloshennia/${item.id}`);
 }
 
-const input = "w-full border rounded-lg px-3 py-2 bg-white";
+const input = "w-full border rounded-lg px-3 py-2 bg-white/[0.04]";
 
 export default function Page() {
   return (
@@ -33,9 +33,9 @@ export default function Page() {
         <input name="price" type="number" min="0" required placeholder="Ціна, ₴" className={input} />
         <input name="phone" required placeholder="Телефон" className={input} />
         <textarea name="description" rows={4} placeholder="Опис, стан, номер запчастини" className={input} />
-        <button className="bg-orange-600 hover:bg-orange-700 text-white font-medium px-5 py-2.5 rounded-lg">Опублікувати</button>
+        <button className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black font-medium px-5 py-2.5 rounded-lg">Опублікувати</button>
       </form>
-      <p className="text-sm text-slate-500 mt-3">Безкоштовно, без комісій. Хочете в ТОП? Незабаром.</p>
+      <p className="text-sm text-zinc-400 mt-3">Безкоштовно, без комісій. Хочете в ТОП? Незабаром.</p>
     </div>
   );
 }

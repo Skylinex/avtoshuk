@@ -12,18 +12,18 @@ export default function Page() {
   return (
     <div className="max-w-3xl">
       <h1 className="text-2xl font-bold mb-2">Для СТО, розборок і магазинів</h1>
-      <p className="text-slate-600 mb-5">Покупці шукають запчастини й сервіс щодня. Розмістіть картку й отримуйте дзвінки.</p>
+      <p className="text-zinc-400 mb-5">Покупці шукають запчастини й сервіс щодня. Розмістіть картку й отримуйте дзвінки.</p>
       <div className="grid md:grid-cols-2 gap-4">
         {plans.map((p) => (
-          <div key={p.name} className="bg-white border rounded-xl p-5">
+          <div key={p.name} className="bg-white/[0.04] border rounded-2xl p-5">
             <div className="font-semibold text-lg">{p.name}</div>
-            <div className="text-orange-700 font-bold text-xl my-2">{p.price}</div>
+            <div className="text-[#C6FF3D] font-bold text-xl my-2">{p.price}</div>
             <ul className="list-disc pl-5 text-sm space-y-1">{p.items.map((i) => <li key={i}>{i}</li>)}</ul>
           </div>
         ))}
       </div>
-      <p className="mt-5">Хочете підключитися? Напишіть нам: <a className="text-orange-700" href="mailto:hello@avtoshuk.com">hello@avtoshuk.com</a></p>
-      <Link href="/" className="inline-block mt-4 text-sm text-slate-500">← На головну</Link>
+      <p className="mt-5">Хочете підключитися? Напишіть нам: <a className="text-[#C6FF3D]" href="mailto:hello@avtoshuk.com">hello@avtoshuk.com</a></p>
+      <Link href="/" className="inline-block mt-4 text-sm text-zinc-400">← На головну</Link>
     </div>
   );
 }

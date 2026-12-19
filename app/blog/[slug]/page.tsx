@@ -18,9 +18,9 @@ export default async function Page({ params }: P) {
   if (!p) notFound();
   return (
     <article className="max-w-2xl space-y-3">
-      <nav className="text-sm text-slate-500"><Link href="/blog">Блог</Link> / {p.title}</nav>
+      <nav className="text-sm text-zinc-400"><Link href="/blog">Блог</Link> / {p.title}</nav>
       <h1 className="text-2xl font-bold">{p.title}</h1>
-      {p.body.map((t, i) => <p key={i} className="text-slate-800 leading-relaxed">{t}</p>)}
+      {p.body.map((t, i) => <p key={i} className="text-zinc-200 leading-relaxed">{t}</p>)}
     </article>
   );
 }

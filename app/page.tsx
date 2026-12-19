@@ -2,49 +2,73 @@ import Link from "next/link";
 import { brands, cities, categories } from "@/lib/data";
 import { getListings } from "@/lib/listings";
 import ListingCard from "@/components/ListingCard";
+import SearchBar from "@/components/SearchBar";
 
 export const dynamic = "force-dynamic";
 
+const card = "bg-white/[0.04] border rounded-3xl p-6";
+
 export default async function Home() {
-  const listings = (await getListings()).slice(0, 6);
+  const listings = (await getListings()).slice(0, 3);
   return (
-    <div className="space-y-10">
-      <section className="bg-gradient-to-br from-orange-500 to-orange-700 text-white rounded-2xl p-8 md:p-12">
-        <h1 className="text-3xl md:text-4xl font-bold">Автозапчастини, розборки та СТО в Україні</h1>
-        <p className="mt-3 text-orange-100 max-w-2xl">Знайдіть запчастину за маркою та моделлю, розборку чи СТО у вашому місті. Оголошення безкоштовні, без комісій.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/zapchastyny" className="bg-white text-orange-700 font-semibold px-5 py-3 rounded-lg">Шукати запчастини</Link>
-          <Link href="/ogoloshennia/nove" className="bg-orange-900/40 border border-white/40 font-semibold px-5 py-3 rounded-lg">Продати запчастину</Link>
+    <div className="space-y-6 -mt-6">
+      <section className="glow pt-16 pb-6">
+        <span className="inline-block text-xs bg-[#C6FF3D]/15 text-[#C6FF3D] rounded-full px-3 py-1 mb-5">Каталог запчастин, розборок і СТО України</span>
+        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05] max-w-3xl">
+          Знайди запчастину <span className="text-[#C6FF3D]">за 10 секунд</span>
+        </h1>
+        <p className="mt-5 text-zinc-400 max-w-xl text-lg">Оберіть авто та місто: покажемо оголошення, розборки й СТО поруч. Безкоштовно, без комісій.</p>
+        <div className="mt-8"><SearchBar /></div>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-3">
+        <div className={`${card} md:col-span-2`}>
+          <h2 className="font-semibold mb-4">Популярні марки</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {brands.map((b) => (
+              <Link key={b.slug} href={`/zapchastyny/${b.slug}`} className="border rounded-2xl py-5 text-center font-medium hover:border-[#C6FF3D]/60 hover:bg-white/5 transition">{b.name}</Link>
+            ))}
+          </div>
+        </div>
+        <div className={card}>
+          <h2 className="font-semibold mb-4">СТО поруч</h2>
+          <div className="flex flex-wrap gap-2">
+            {cities.map((c) => <Link key={c.slug} href={`/sto/${c.slug}`} className="px-3 py-2 bg-white/10 rounded-full text-sm hover:bg-[#C6FF3D] hover:text-black transition">{c.name}</Link>)}
+          </div>
+          <Link href="/sto/kyiv" className="mt-5 inline-block text-sm text-[#C6FF3D]">Усі автосервіси →</Link>
         </div>
       </section>
 
-      <section>
-        <h2 className="text-xl font-semibold mb-3">Марки авто</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          {brands.map((b) => (
-            <Link key={b.slug} href={`/zapchastyny/${b.slug}`} className="bg-white border rounded-lg p-4 text-center font-medium hover:border-orange-500">{b.name}</Link>
-          ))}
-        </div>
+      <section className="grid gap-4 md:grid-cols-3">
+        <Link href="/instrumenty/to" className={`${card} hover:border-[#C6FF3D]/60 transition`}>
+          <div className="text-3xl mb-3">🛠️</div>
+          <h2 className="font-semibold">Калькулятор ТО</h2>
+          <p className="text-sm text-zinc-400 mt-1">Коли міняти масло, фільтри, ремінь ГРМ та колодки.</p>
+        </Link>
+        <Link href="/ogoloshennia/nove" className="bg-[#C6FF3D] text-black rounded-3xl p-6 hover:bg-[#d8ff6e] transition">
+          <div className="text-3xl mb-3">➕</div>
+          <h2 className="font-semibold">Продати запчастину</h2>
+          <p className="text-sm mt-1 opacity-80">Подайте оголошення безкоштовно за хвилину.</p>
+        </Link>
+        <Link href="/dlia-biznesu" className={`${card} hover:border-[#C6FF3D]/60 transition`}>
+          <div className="text-3xl mb-3">🏢</div>
+          <h2 className="font-semibold">Для СТО й розборок</h2>
+          <p className="text-sm text-zinc-400 mt-1">Картка в каталозі та клієнти з пошуку.</p>
+        </Link>
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold mb-3">Нові оголошення</h2>
+        <div className="flex items-end justify-between mb-4">
+          <h2 className="text-xl font-semibold">Нові оголошення</h2>
+          <Link href="/ogoloshennia" className="text-sm text-[#C6FF3D]">Усі →</Link>
+        </div>
         <div className="grid md:grid-cols-3 gap-4">{listings.map((l) => <ListingCard key={l.id} l={l} />)}</div>
-        <Link href="/ogoloshennia" className="inline-block mt-4 text-orange-700 font-medium">Усі оголошення →</Link>
       </section>
 
-      <section className="grid md:grid-cols-2 gap-6">
-        <div className="bg-white border rounded-xl p-5">
-          <h2 className="text-lg font-semibold mb-3">СТО й розборки за містами</h2>
-          <div className="flex flex-wrap gap-2">
-            {cities.map((c) => <Link key={c.slug} href={`/sto/${c.slug}`} className="px-3 py-1.5 bg-slate-100 rounded-full text-sm hover:bg-orange-100">{c.name}</Link>)}
-          </div>
-        </div>
-        <div className="bg-white border rounded-xl p-5">
-          <h2 className="text-lg font-semibold mb-3">Популярні запчастини</h2>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((c) => <span key={c.slug} className="px-3 py-1.5 bg-slate-100 rounded-full text-sm">{c.name}</span>)}
-          </div>
+      <section className={card}>
+        <h2 className="font-semibold mb-4">Популярні запчастини</h2>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((c) => <Link key={c.slug} href={`/zapchastyny/skoda/octavia-a7/${c.slug}`} className="px-4 py-2 bg-white/10 rounded-full text-sm hover:bg-white/20">{c.name}</Link>)}
         </div>
       </section>
     </div>

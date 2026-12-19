@@ -17,13 +17,13 @@ export default async function Page({ params }: P) {
   if (!b) notFound();
   return (
     <div>
-      <nav className="text-sm text-slate-500 mb-3"><Link href="/zapchastyny">Запчастини</Link> / {b.name}</nav>
+      <nav className="text-sm text-zinc-400 mb-3"><Link href="/zapchastyny">Запчастини</Link> / {b.name}</nav>
       <h1 className="text-2xl font-bold mb-4">Запчастини {b.name}</h1>
       <div className="grid md:grid-cols-3 gap-4">
         {b.models.map((m) => (
-          <Link key={m.slug} href={`/zapchastyny/${b.slug}/${m.slug}`} className="bg-white border rounded-xl p-4 hover:border-orange-500">
+          <Link key={m.slug} href={`/zapchastyny/${b.slug}/${m.slug}`} className="bg-white/[0.04] border rounded-2xl p-4 hover:border-[#C6FF3D]/60">
             <div className="font-semibold">{b.name} {m.name}</div>
-            <div className="text-sm text-slate-500">{m.years}</div>
+            <div className="text-sm text-zinc-400">{m.years}</div>
           </Link>
         ))}
       </div>
