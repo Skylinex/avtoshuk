@@ -1,19 +1,21 @@
 import type { MetadataRoute } from "next";
-import { SITE, brands, categories, cities, businesses } from "@/lib/data";
+import { SITE, brands, categories, cities } from "@/lib/data";
+import { obdCodes } from "@/lib/obd";
 import { posts } from "@/lib/posts";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const u = (p: string) => ({ url: `${SITE.url}${p}`, lastModified: new Date() });
   return [
     u("/"),
-    u("/agregatory"),
-    u("/zapchastyny"),
-    u("/ogoloshennia"),
-    u("/blog"),
+    u("/zapyt"),
+    u("/instrumenty/vin"),
     u("/instrumenty/to"),
+    u("/pomylky"),
+    u("/zapchastyny"),
+    u("/blog"),
     u("/dlia-biznesu"),
+    ...obdCodes.map((c) => u(`/pomylky/${c.code.toLowerCase()}`)),
     ...cities.map((c) => u(`/sto/${c.slug}`)),
-    ...businesses.map((b) => u(`/business/${b.slug}`)),
     ...posts.map((p) => u(`/blog/${p.slug}`)),
     ...brands.flatMap((b) => [
       u(`/zapchastyny/${b.slug}`),

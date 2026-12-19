@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { brands, brandBySlug, categories, categoryBySlug, cities } from "@/lib/data";
-import { getListings } from "@/lib/listings";
 import { mapsSearchUrl } from "@/lib/aggregators";
-import ListingCard from "@/components/ListingCard";
-import AggregatorLinks from "@/components/AggregatorLinks";
+import LeadForm from "@/components/LeadForm";
 
 export const revalidate = 300;
 type P = { params: Promise<{ brand: string; model: string; category: string }> };
@@ -26,8 +24,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const r = await load(params);
   if (!r) return {};
   return {
-    title: `${r.c.name} ${r.b.name} ${r.m.name} — порівняти ціни, де купити`,
-    description: `${r.c.name} для ${r.b.name} ${r.m.name} (${r.m.years}): пошук на Avtopro, EXIST, dok.ua, RIA, Prom, Rozetka та OLX. Орієнтовні ціни ${r.c.priceRange} і надійні бренди.`,
+    title: `${r.c.name} ${r.b.name} ${r.m.name} — ціна в Україні та підбір за VIN`,
+    description: `${r.c.name} на ${r.b.name} ${r.m.name} (${r.m.years}): орієнтовна ціна ${r.c.priceRange}, найкращі бренди (${r.c.topBrands.slice(0, 3).join(", ")}), швидка заявка продавцям.`,
   };
 }
 
@@ -35,8 +33,6 @@ export default async function Page({ params }: P) {
   const r = await load(params);
   if (!r) notFound();
   const { b, m, c } = r;
-  const query = `${c.searchWord} ${b.name} ${m.name}`;
-  const listings = (await getListings()).filter((l) => l.brand === b.slug && l.model === m.slug);
 
   const faq = [
     {
@@ -44,12 +40,8 @@ export default async function Page({ params }: P) {
       a: `Орієнтовний діапазон цін в Україні: ${c.priceRange}. Точна ціна залежить від двигуна, року випуску (${m.years}) та виробника (${c.topBrands.slice(0, 3).join(", ")}).`,
     },
     {
-      q: `Як вибрати ${c.name.toLowerCase()} для ${b.name} ${m.name}?`,
-      a: `${c.tip} Перед покупкою звіряйте каталожний номер запчастини за VIN-кодом автомобіля.`,
-    },
-    {
-      q: `Де купити ${c.name.toLowerCase()} для ${b.name} ${m.name} онлайн?`,
-      a: "Порівняйте ціни одразу на Avtopro.ua, EXIST.UA, dok.ua, Запчастини RIA.com, Prom.ua, ROZETKA та OLX за посиланнями вище.",
+      q: `Як не помилитися при покупці ${c.name.toLowerCase()} для ${b.name} ${m.name}?`,
+      a: `${c.tip} Найкраще — перевірити сумісність за VIN-кодом перед оплатою.`,
     },
   ];
 
@@ -77,15 +69,19 @@ export default async function Page({ params }: P) {
           {c.name} {b.name} {m.name}
         </h1>
         <p className="text-zinc-400 mt-2 max-w-3xl">
-          Роки випуску: {m.years}. Орієнтовна ціна в Україні: <span className="text-[#C6FF3D] font-semibold">{c.priceRange}</span>.
+          Роки випуску: {m.years}. Орієнтовна ціна в Україні:{" "}
+          <span className="text-[#C6FF3D] font-semibold">{c.priceRange}</span>.
         </p>
       </div>
 
-      <AggregatorLinks
-        query={query}
-        title={`Де купити ${c.name.toLowerCase()} на ${b.name} ${m.name}`}
-        subtitle="Прямий перехід до реального пошуку на найбільших українських майданчиках."
-      />
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Отримати ціну від продавців за 1 заявку</h2>
+        <LeadForm
+          compact
+          defaultCar={`${b.name} ${m.name} (${m.years})`}
+          defaultPart={c.name}
+        />
+      </section>
 
       <section className="grid gap-4 md:grid-cols-2">
         <div className="bg-white/[0.04] border rounded-2xl p-5">
@@ -105,7 +101,7 @@ export default async function Page({ params }: P) {
       </section>
 
       <section className="bg-white/[0.04] border rounded-2xl p-5">
-        <h2 className="font-semibold mb-3">Знайти СТО або розборку {b.name} на Google Картах</h2>
+        <h2 className="font-semibold mb-3">СТО для {b.name} на Google Картах</h2>
         <div className="flex flex-wrap gap-2">
           {cities.map((city) => (
             <a
@@ -121,27 +117,14 @@ export default async function Page({ params }: P) {
         </div>
       </section>
 
-      {listings.length > 0 && (
-        <section>
-          <h2 className="text-xl font-semibold mb-3">Оголошення на Автошуку</h2>
-          <div className="grid md:grid-cols-3 gap-4">
-            {listings.map((l) => (
-              <ListingCard key={l.id} l={l} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section>
-        <h2 className="text-xl font-semibold mb-3">Часті питання</h2>
-        <div className="space-y-2">
-          {faq.map((f) => (
-            <details key={f.q} className="bg-white/[0.04] border rounded-2xl p-4">
-              <summary className="font-medium cursor-pointer">{f.q}</summary>
-              <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{f.a}</p>
-            </details>
-          ))}
-        </div>
+      <section className="space-y-2">
+        <h2 className="text-xl font-semibold">Часті питання</h2>
+        {faq.map((f) => (
+          <details key={f.q} className="bg-white/[0.04] border rounded-2xl p-4">
+            <summary className="font-medium cursor-pointer text-sm">{f.q}</summary>
+            <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{f.a}</p>
+          </details>
+        ))}
       </section>
     </div>
   );

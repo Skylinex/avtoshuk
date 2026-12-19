@@ -9,19 +9,18 @@ const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter" }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name} — ${SITE.tagline}`, template: `%s | ${SITE.name}` },
+  title: { default: `${SITE.name} — підбір запчастин за VIN, помилки OBD-II та заявки продавцям`, template: `%s | ${SITE.name}` },
   description:
-    "Швидкий пошук автозапчастин по найбільших агрегаторах України (Avtopro, EXIST, dok.ua, RIA, ROZETKA, Prom, OLX), СТО та розборок у вашому місті.",
+    "Залиште 1 заявку на запчастину й отримайте ціни від продавців і розборок України. Безкоштовний декодер VIN, розшифровка помилок OBD-II і калькулятор ТО.",
   openGraph: { siteName: SITE.name, locale: "uk_UA", type: "website" },
 };
 
 const navLinks = [
-  { href: "/agregatory", label: "Агрегатори" },
+  { href: "/instrumenty/vin", label: "VIN-декодер" },
+  { href: "/pomylky", label: "Помилки OBD-II" },
   { href: "/zapchastyny", label: "Запчастини" },
-  { href: "/sto/kyiv", label: "СТО" },
   { href: "/instrumenty/to", label: "Калькулятор ТО" },
-  { href: "/ogoloshennia", label: "Оголошення" },
-  { href: "/blog", label: "Блог" },
+  { href: "/dlia-biznesu", label: "Для бізнесу" },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -41,10 +40,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               ))}
             </nav>
             <Link
-              href="/ogoloshennia/nove"
+              href="/zapyt"
               className="ml-auto bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-xl whitespace-nowrap"
             >
-              Подати оголошення
+              Залишити заявку
             </Link>
           </div>
           <nav className="md:hidden border-t border-white/5 overflow-x-auto">
@@ -62,26 +61,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="max-w-6xl mx-auto px-4 py-10 text-sm text-zinc-400 grid gap-8 md:grid-cols-3">
             <div>
               <div className="mb-2"><Logo compact /></div>
-              <p>{SITE.tagline}. Миттєвий пошук по перевірених майданчиках.</p>
+              <p>Підбір запчастин за VIN, розшифровка помилок OBD-II і прямі заявки продавцям України.</p>
             </div>
             <div>
-              <div className="font-semibold text-white mb-2">СТО за містами</div>
+              <div className="font-semibold text-white mb-2">Інструменти</div>
               <ul className="space-y-1">
-                {cities.map((c) => (
+                <li><Link className="hover:text-white" href="/zapyt">Заявка на запчастину</Link></li>
+                <li><Link className="hover:text-white" href="/instrumenty/vin">Безкоштовний VIN-декодер</Link></li>
+                <li><Link className="hover:text-white" href="/pomylky">Коди помилок OBD-II</Link></li>
+                <li><Link className="hover:text-white" href="/instrumenty/to">Калькулятор ТО</Link></li>
+              </ul>
+            </div>
+            <div>
+              <div className="font-semibold text-white mb-2">СТО й партнери</div>
+              <ul className="space-y-1">
+                <li><Link className="hover:text-white" href="/dlia-biznesu">Отримувати заявки (для бізнесу)</Link></li>
+                {cities.slice(0, 3).map((c) => (
                   <li key={c.slug}>
                     <Link className="hover:text-white" href={`/sto/${c.slug}`}>
                       СТО {c.in}
                     </Link>
                   </li>
                 ))}
-              </ul>
-            </div>
-            <div>
-              <div className="font-semibold text-white mb-2">Розділи</div>
-              <ul className="space-y-1">
-                <li><Link className="hover:text-white" href="/agregatory">Агрегатори України</Link></li>
-                <li><Link className="hover:text-white" href="/dlia-biznesu">Розмістити СТО чи розборку</Link></li>
-                <li><Link className="hover:text-white" href="/ogoloshennia/nove">Подати оголошення</Link></li>
               </ul>
             </div>
           </div>
