@@ -15,8 +15,8 @@ type DecodedCar = {
   country: string;
 };
 
-export default function VinDecoder() {
-  const [vin, setVin] = useState("");
+export default function VinDecoder({ initialVin = "" }: { initialVin?: string }) {
+  const [vin, setVin] = useState(initialVin.toUpperCase());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<DecodedCar | null>(null);
@@ -130,9 +130,9 @@ export default function VinDecoder() {
                 ["Коробка", result.transmission],
                 ["Країна збірки", result.country],
               ].map(([label, val]) => (
-                <div key={label} className="bg-white border rounded-xl p-3">
+                <div key={label} className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
                   <div className="text-xs text-[#64748B]">{label}</div>
-                  <div className="font-medium mt-0.5">{val}</div>
+                  <div className="font-semibold text-[#101C2C] mt-0.5">{val}</div>
                 </div>
               ))}
             </div>

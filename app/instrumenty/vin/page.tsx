@@ -7,7 +7,12 @@ export const metadata: Metadata = {
     "Миттєва розшифровка VIN-коду: марка, модель, рік, двигун, тип кузова, привід, країна збірки та підбір запчастин під конкретне авто.",
 };
 
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ vin?: string }>;
+}) {
+  const sp = await searchParams;
   return (
     <div className="max-w-4xl space-y-6">
       <div>
@@ -19,7 +24,7 @@ export default function Page() {
           Введіть 17-значний VIN з техпаспорта чи під лобовим склом — отримаєте базові характеристики авто й одразу зможете запросити підбір запчастин.
         </p>
       </div>
-      <VinDecoder />
+      <VinDecoder initialVin={sp.vin ?? ""} />
       <p className="text-xs text-[#64748B]">
         Декодер працює через відкриту базу NHTSA vPIC (найкраще покриває авто зі США та світові платформи). Для частини європейських VIN дані можуть бути неповними.
       </p>

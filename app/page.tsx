@@ -2,7 +2,7 @@ import Link from "next/link";
 import { brands, cities } from "@/lib/data";
 import { obdCodes } from "@/lib/obd";
 import { listRequests } from "@/lib/requests-store";
-import LeadForm from "@/components/LeadForm";
+import HeroSearchCard from "@/components/HeroSearchCard";
 import TrackedLink from "@/components/TrackedLink";
 
 export const dynamic = "force-dynamic";
@@ -256,7 +256,7 @@ export default async function Home() {
           </div>
         </div>
 
-        <LeadForm id="quick-request" compact />
+        <HeroSearchCard />
       </section>
 
       {/* 2. Benefits Section (4 equal-sized cards) */}

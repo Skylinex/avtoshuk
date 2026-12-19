@@ -30,7 +30,7 @@ export default function Header() {
 
   return (
     <header className="bg-white/95 backdrop-blur border-b border-[#E2E8F0] sticky top-0 z-30">
-      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-4 lg:gap-6">
+      <div className="max-w-[1240px] mx-auto px-4 h-16 flex items-center gap-4 lg:gap-6">
         <Link
           href="/"
           className="shrink-0 hover:opacity-90 transition min-h-[44px] inline-flex items-center"

@@ -26,11 +26,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="uk" className={`${inter.variable} ${manrope.variable}`}>
       <body className="min-h-screen flex flex-col glow-bg bg-no-repeat text-[#14263B]">
         <Header />
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 pb-24 lg:pb-8">
+        <main className="flex-1 max-w-[1240px] w-full mx-auto px-4 py-6 pb-24 lg:pb-8">
           {children}
         </main>
         <footer className="bg-[#101C2C] text-slate-300 mt-10 pb-20 lg:pb-0">
-          <div className="max-w-6xl mx-auto px-4 py-10 text-sm grid gap-8 md:grid-cols-4">
+          <div className="max-w-[1240px] mx-auto px-4 py-10 text-sm grid gap-8 md:grid-cols-4">
             <div className="md:col-span-2 space-y-3">
               <Logo compact inverted />
               <p className="text-slate-400 max-w-sm leading-relaxed">
@@ -65,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
           <div className="border-t border-white/10">
-            <div className="max-w-6xl mx-auto px-4 py-5 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-3">
+            <div className="max-w-[1240px] mx-auto px-4 py-5 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-3">
               <span>© {new Date().getFullYear()} Автошук · Зроблено в Україні 🇺🇦</span>
               <div className="flex flex-wrap gap-4">
                 <Link href="/privacy" className="hover:text-white transition">Політика конфіденційності</Link>
