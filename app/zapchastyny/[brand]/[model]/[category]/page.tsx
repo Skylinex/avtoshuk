@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { brands, brandBySlug, categories, categoryBySlug, cities } from "@/lib/data";
-import { mapsSearchUrl } from "@/lib/aggregators";
+import { mapsSearchUrl } from "@/lib/maps";
 import { safeJsonLd } from "@/lib/security";
 import LeadForm from "@/components/LeadForm";
 
