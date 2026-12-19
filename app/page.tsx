@@ -10,7 +10,7 @@ const panel = "bg-white/[0.03] border border-white/10 rounded-2xl p-4";
 
 export default async function Home() {
   const allRequests = await listRequests();
-  const latestRequests = allRequests.slice(0, 5);
+  const latestRequests = allRequests.slice(0, 6);
   const totalOffers = allRequests.reduce((s, r) => s + r.offers.length, 0);
 
   return (
@@ -55,16 +55,10 @@ export default async function Home() {
               Дивитись усі заявки →
             </Link>
             <Link
-              href="/instrumenty/vin"
+              href="/auth?mode=register&role=supplier"
               className="text-xs font-medium px-3.5 py-2 rounded-xl border border-white/10 hover:border-[#C6FF3D]/50 text-zinc-300 transition"
             >
-              VIN-декодер
-            </Link>
-            <Link
-              href="/pomylky"
-              className="text-xs font-medium px-3.5 py-2 rounded-xl border border-white/10 hover:border-[#C6FF3D]/50 text-zinc-300 transition"
-            >
-              Помилки OBD-II
+              Я постачальник
             </Link>
           </div>
         </div>
@@ -72,7 +66,7 @@ export default async function Home() {
         <LeadForm compact />
       </section>
 
-      {/* Main structured 2-column workspace: Live Feed + Tools */}
+      {/* Main structured 2-column workspace: Live Feed + How it works & Brands */}
       <section className="grid gap-4 lg:grid-cols-[1.55fr_1fr]">
         <div className={`${panel} flex flex-col`}>
           <div className="flex items-center justify-between mb-3 px-1">
@@ -113,33 +107,6 @@ export default async function Home() {
 
         <div className="space-y-4">
           <div className={panel}>
-            <h2 className="text-sm font-bold text-white mb-2.5">Інструменти водія</h2>
-            <div className="divide-y divide-white/[0.07]">
-              <Link href="/instrumenty/vin" className="py-2.5 flex items-center justify-between gap-3 hover:text-[#C6FF3D] transition">
-                <div>
-                  <div className="text-sm font-medium">Декодер VIN-коду</div>
-                  <div className="text-xs text-zinc-500">Двигун, рік, привід через NHTSA API</div>
-                </div>
-                <span className="text-zinc-500 text-sm">→</span>
-              </Link>
-              <Link href="/pomylky" className="py-2.5 flex items-center justify-between gap-3 hover:text-[#C6FF3D] transition">
-                <div>
-                  <div className="text-sm font-medium">Розшифровка OBD-II</div>
-                  <div className="text-xs text-zinc-500">30 кодів Check Engine + ціна ремонту</div>
-                </div>
-                <span className="text-zinc-500 text-sm">→</span>
-              </Link>
-              <Link href="/instrumenty/to" className="py-2.5 flex items-center justify-between gap-3 hover:text-[#C6FF3D] transition">
-                <div>
-                  <div className="text-sm font-medium">Калькулятор ТО</div>
-                  <div className="text-xs text-zinc-500">Коли міняти масло, фільтри, ГРМ</div>
-                </div>
-                <span className="text-zinc-500 text-sm">→</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className={panel}>
             <h2 className="text-sm font-bold text-white mb-2">Як це працює</h2>
             <ol className="space-y-1.5 text-xs text-zinc-400">
               <li><span className="text-[#C6FF3D] font-bold mr-1.5">1.</span>Залишаєш заявку безкоштовно за 20 сек.</li>
@@ -147,65 +114,47 @@ export default async function Home() {
               <li><span className="text-[#C6FF3D] font-bold mr-1.5">3.</span>Обираєш найкращу пропозицію й купуєш.</li>
             </ol>
           </div>
+
+          <div className={panel}>
+            <div className="flex items-center justify-between mb-2.5">
+              <h2 className="text-sm font-bold text-white">Запчастини за марками</h2>
+              <Link href="/zapchastyny" className="text-xs text-zinc-400 hover:text-white">
+                Каталог →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {brands.map((b) => (
+                <Link
+                  key={b.slug}
+                  href={`/zapchastyny/${b.slug}`}
+                  className="border border-white/10 rounded-xl py-1.5 px-2 text-center text-xs font-medium text-zinc-300 hover:border-[#C6FF3D]/60 hover:text-white transition truncate"
+                >
+                  {b.name}
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Compact Directory Row */}
-      <section className="grid gap-4 md:grid-cols-2">
-        <div className={panel}>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-bold text-white">Запчастини за марками</h2>
-            <Link href="/zapchastyny" className="text-xs text-zinc-400 hover:text-white">
-              Каталог →
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            {brands.map((b) => (
-              <Link
-                key={b.slug}
-                href={`/zapchastyny/${b.slug}`}
-                className="border border-white/10 rounded-xl py-2 px-2 text-center text-xs font-medium text-zinc-300 hover:border-[#C6FF3D]/60 hover:text-white transition truncate"
-              >
-                {b.name}
-              </Link>
-            ))}
-          </div>
+      {/* Cities directory */}
+      <section className={panel}>
+        <div className="flex items-center justify-between mb-2.5">
+          <h2 className="text-sm font-bold text-white">СТО й розборки за містами ({cities.length})</h2>
+          <Link href="/sto/kyiv" className="text-xs text-zinc-400 hover:text-white">
+            Каталог СТО →
+          </Link>
         </div>
-
-        <div className={`${panel} space-y-3`}>
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-bold text-white">Коди помилок</h2>
-              <Link href="/pomylky" className="text-xs text-zinc-400 hover:text-white">
-                Усі 30 →
-              </Link>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {obdCodes.slice(0, 8).map((c) => (
-                <Link
-                  key={c.code}
-                  href={`/pomylky/${c.code.toLowerCase()}`}
-                  className="px-2.5 py-1 bg-white/[0.06] hover:bg-[#C6FF3D] hover:text-black rounded-lg text-[11px] font-mono font-semibold transition"
-                >
-                  {c.code}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <div className="pt-2 border-t border-white/[0.07]">
-            <div className="text-xs font-semibold text-zinc-400 mb-1.5">СТО за містами</div>
-            <div className="flex flex-wrap gap-1.5">
-              {cities.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={`/sto/${c.slug}`}
-                  className="px-2.5 py-1 bg-white/[0.06] hover:bg-white/15 rounded-lg text-xs text-zinc-300 transition"
-                >
-                  {c.name}
-                </Link>
-              ))}
-            </div>
-          </div>
+        <div className="flex flex-wrap gap-1.5">
+          {cities.map((c) => (
+            <Link
+              key={c.slug}
+              href={`/sto/${c.slug}`}
+              className="px-2.5 py-1 bg-white/[0.06] hover:bg-[#C6FF3D] hover:text-black rounded-lg text-xs text-zinc-300 transition"
+            >
+              {c.name}
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -221,6 +170,58 @@ export default async function Home() {
         >
           Створити кабінет постачальника →
         </Link>
+      </section>
+
+      {/* Secondary driver tools at the very bottom */}
+      <section className={panel}>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-sm font-bold text-zinc-300">Інструменти для водія</h2>
+          <span className="text-[11px] text-zinc-500">Додаткові сервіси</span>
+        </div>
+        <div className="grid gap-3 md:grid-cols-3">
+          <Link
+            href="/instrumenty/vin"
+            className="bg-white/[0.02] border border-white/10 rounded-xl p-3 hover:border-[#C6FF3D]/50 transition flex items-center justify-between gap-3"
+          >
+            <div>
+              <div className="text-sm font-medium text-white">Декодер VIN-коду</div>
+              <div className="text-xs text-zinc-500 mt-0.5">Двигун, рік, привід через NHTSA API</div>
+            </div>
+            <span className="text-zinc-500 text-sm shrink-0">→</span>
+          </Link>
+          <Link
+            href="/pomylky"
+            className="bg-white/[0.02] border border-white/10 rounded-xl p-3 hover:border-[#C6FF3D]/50 transition flex items-center justify-between gap-3"
+          >
+            <div>
+              <div className="text-sm font-medium text-white">Розшифровка OBD-II</div>
+              <div className="text-xs text-zinc-500 mt-0.5">30 кодів Check Engine + ціна ремонту</div>
+            </div>
+            <span className="text-zinc-500 text-sm shrink-0">→</span>
+          </Link>
+          <Link
+            href="/instrumenty/to"
+            className="bg-white/[0.02] border border-white/10 rounded-xl p-3 hover:border-[#C6FF3D]/50 transition flex items-center justify-between gap-3"
+          >
+            <div>
+              <div className="text-sm font-medium text-white">Калькулятор ТО</div>
+              <div className="text-xs text-zinc-500 mt-0.5">Коли міняти масло, фільтри, ГРМ</div>
+            </div>
+            <span className="text-zinc-500 text-sm shrink-0">→</span>
+          </Link>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-3 border-t border-white/[0.07]">
+          <span className="text-[11px] text-zinc-500 mr-1">Часті коди:</span>
+          {obdCodes.slice(0, 8).map((c) => (
+            <Link
+              key={c.code}
+              href={`/pomylky/${c.code.toLowerCase()}`}
+              className="px-2 py-0.5 bg-white/[0.05] hover:bg-[#C6FF3D] hover:text-black rounded-md text-[11px] font-mono text-zinc-300 transition"
+            >
+              {c.code}
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );
