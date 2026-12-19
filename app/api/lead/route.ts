@@ -1,22 +1,54 @@
 import { NextResponse } from "next/server";
 import { createRequest } from "@/lib/requests-store";
+import {
+  checkRateLimit,
+  escapeHtml,
+  getClientIp,
+  logSecurityEvent,
+  sanitizeVin,
+  verifySameOrigin,
+} from "@/lib/security";
 
 export async function POST(req: Request) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
+  const limitErr = checkRateLimit(req, "lead", 8, 60_000);
+  if (limitErr) return limitErr;
+
   try {
     const body = await req.json();
     const kind = body?.kind === "partner" ? "partner" : "part";
     const contact = String(body?.contact ?? "").trim().slice(0, 120);
     const city = String(body?.city ?? "Київ").trim().slice(0, 80);
+    const car = String(body?.car ?? "").trim().slice(0, 120);
+    const part = String(body?.part ?? "").trim().slice(0, 300);
+    const name = String(body?.name ?? "").trim().slice(0, 120);
+    const vin = sanitizeVin(body?.vin);
 
-    if (!contact) {
-      return NextResponse.json({ ok: false, error: "Вкажіть телефон або Telegram для відповіді." }, { status: 400 });
+    if (contact.length < 5) {
+      return NextResponse.json(
+        { ok: false, error: "Вкажіть коректний телефон або Telegram (мін. 5 символів)." },
+        { status: 400 }
+      );
+    }
+
+    if (kind === "part" && (!car || !part)) {
+      return NextResponse.json(
+        { ok: false, error: "Вкажіть авто та потрібну запчастину." },
+        { status: 400 }
+      );
+    }
+
+    if (kind === "partner" && (!name || !part)) {
+      return NextResponse.json(
+        { ok: false, error: "Вкажіть назву бізнесу та спеціалізацію." },
+        { status: 400 }
+      );
     }
 
     let requestId: string | null = null;
     if (kind === "part") {
-      const car = String(body?.car ?? "").trim() || "Не вказано";
-      const part = String(body?.part ?? "").trim() || "Запчастина";
-      const vin = String(body?.vin ?? "").trim();
       const created = await createRequest({ car, vin, part, city, contact });
       requestId = created.id;
     }
@@ -25,19 +57,19 @@ export async function POST(req: Request) {
       kind === "partner"
         ? [
             "🏢 <b>Нова заявка партнера (СТО / Розборка)</b>",
-            `Назва: ${String(body?.name ?? "—").slice(0, 120)}`,
-            `Місто: ${city || "—"}`,
-            `Спеціалізація: ${String(body?.part ?? "—").slice(0, 200)}`,
-            `Контакт: ${contact}`,
+            `Назва: ${escapeHtml(name)}`,
+            `Місто: ${escapeHtml(city)}`,
+            `Спеціалізація: ${escapeHtml(part)}`,
+            `Контакт: ${escapeHtml(contact)}`,
           ]
         : [
             "🔎 <b>Нова заявка на запчастину — Автошук</b>",
-            `Авто: ${String(body?.car ?? "—").slice(0, 120)}`,
-            `VIN: ${String(body?.vin ?? "—").slice(0, 32)}`,
-            `Що потрібно: ${String(body?.part ?? "—").slice(0, 300)}`,
-            `Місто: ${city || "—"}`,
-            `Контакт: ${contact}`,
-            requestId ? `Дашборд: https://avtoshuk.com/zayavky/${requestId}` : "",
+            `Авто: ${escapeHtml(car)}`,
+            `VIN: ${escapeHtml(vin || "—")}`,
+            `Що потрібно: ${escapeHtml(part)}`,
+            `Місто: ${escapeHtml(city)}`,
+            `Контакт: ${escapeHtml(contact)}`,
+            requestId ? `Дашборд: https://avtoshuk.com/zayavky/${encodeURIComponent(requestId)}` : "",
           ].filter(Boolean);
 
     const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -68,6 +100,7 @@ export async function POST(req: Request) {
           : "Заявку опубліковано на дашборді! Постачальники вже можуть пропонувати ціни в коментарях.",
     });
   } catch {
-    return NextResponse.json({ ok: false, error: "Не вдалося обробити заявку. Спробуйте ще раз." }, { status: 500 });
+    logSecurityEvent("malformed_lead_payload", { ip: getClientIp(req) });
+    return NextResponse.json({ ok: false, error: "Не вдалося обробити заявку. Спробуйте ще раз." }, { status: 400 });
   }
 }

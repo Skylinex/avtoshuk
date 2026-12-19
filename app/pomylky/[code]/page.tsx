@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { obdCodes, obdByCode, severityMeta } from "@/lib/obd";
+import { safeJsonLd } from "@/lib/security";
 
 type P = { params: Promise<{ code: string }> };
 export const generateStaticParams = () => obdCodes.map((c) => ({ code: c.code.toLowerCase() }));
@@ -40,7 +41,7 @@ export default async function Page({ params }: P) {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ld) }} />
       <nav className="text-sm text-zinc-400">
         <Link className="hover:text-white" href="/pomylky">Помилки OBD-II</Link> / {c.code}
       </nav>

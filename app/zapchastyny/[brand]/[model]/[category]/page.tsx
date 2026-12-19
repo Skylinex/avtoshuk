@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { brands, brandBySlug, categories, categoryBySlug, cities } from "@/lib/data";
 import { mapsSearchUrl } from "@/lib/aggregators";
+import { safeJsonLd } from "@/lib/security";
 import LeadForm from "@/components/LeadForm";
 
 export const revalidate = 300;
@@ -57,7 +58,7 @@ export default async function Page({ params }: P) {
 
   return (
     <div className="space-y-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ld) }} />
 
       <div>
         <nav className="text-sm text-zinc-400 mb-3">

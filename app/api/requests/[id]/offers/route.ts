@@ -1,27 +1,41 @@
 import { NextResponse } from "next/server";
 import { addOffer } from "@/lib/requests-store";
+import { checkRateLimit, verifySameOrigin } from "@/lib/security";
+
+const ALLOWED_AVAILABILITY = new Set(["В наявності", "1–2 дні", "Під замовлення"]);
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
+  const limitErr = checkRateLimit(req, "offers-post", 10, 60_000);
+  if (limitErr) return limitErr;
+
   try {
     const { id } = await params;
-    const body = await req.json();
-    const supplierName = String(body?.supplierName ?? "").trim();
-    const price = Number(body?.price);
-    const contact = String(body?.contact ?? "").trim();
-    const condition = body?.condition === "used" ? "used" : "new";
-    const availability = String(body?.availability ?? "В наявності").trim();
-    const comment = String(body?.comment ?? "").trim();
+    if (!id || id.length > 64 || !/^[a-z0-9-]+$/i.test(id)) {
+      return NextResponse.json({ ok: false, error: "Некоректний ідентифікатор заявки." }, { status: 400 });
+    }
 
-    if (!supplierName || !contact || !(price > 0)) {
+    const body = await req.json();
+    const supplierName = String(body?.supplierName ?? "").trim().slice(0, 80);
+    const price = Number(body?.price);
+    const contact = String(body?.contact ?? "").trim().slice(0, 120);
+    const condition = body?.condition === "used" ? "used" : "new";
+    const rawAvail = String(body?.availability ?? "В наявності").trim();
+    const availability = ALLOWED_AVAILABILITY.has(rawAvail) ? rawAvail : "В наявності";
+    const comment = String(body?.comment ?? "").trim().slice(0, 500);
+
+    if (!supplierName || contact.length < 5 || !Number.isFinite(price) || price <= 0 || price > 5_000_000) {
       return NextResponse.json(
-        { ok: false, error: "Вкажіть назву, ціну (більше 0 ₴) та ваш контакт." },
+        { ok: false, error: "Вкажіть назву, коректну ціну (1–5 000 000 ₴) та контакт." },
         { status: 400 }
       );
     }
 
     const offer = await addOffer(id, {
       supplierName,
-      price,
+      price: Math.round(price),
       condition,
       availability,
       comment,
@@ -34,6 +48,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     return NextResponse.json({ ok: true, offer }, { status: 201 });
   } catch {
-    return NextResponse.json({ ok: false, error: "Помилка додавання пропозиції." }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "Помилка додавання пропозиції." }, { status: 400 });
   }
 }

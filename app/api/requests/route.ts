@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { createRequest, listRequests } from "@/lib/requests-store";
 import { hasActiveSubscription, maskContact } from "@/lib/subscription";
+import { checkRateLimit, sanitizeVin, verifySameOrigin } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
+  const limitErr = checkRateLimit(req, "requests-get", 60, 60_000);
+  if (limitErr) return limitErr;
+
   const isPro = await hasActiveSubscription();
   const raw = await listRequests();
   const requests = raw.map((r) => ({
@@ -16,17 +20,23 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const originErr = verifySameOrigin(req);
+  if (originErr) return originErr;
+
+  const limitErr = checkRateLimit(req, "requests-post", 8, 60_000);
+  if (limitErr) return limitErr;
+
   try {
     const body = await req.json();
-    const car = String(body?.car ?? "").trim();
-    const part = String(body?.part ?? "").trim();
-    const contact = String(body?.contact ?? "").trim();
-    const city = String(body?.city ?? "Київ").trim();
-    const vin = String(body?.vin ?? "").trim();
+    const car = String(body?.car ?? "").trim().slice(0, 120);
+    const part = String(body?.part ?? "").trim().slice(0, 300);
+    const contact = String(body?.contact ?? "").trim().slice(0, 120);
+    const city = String(body?.city ?? "Київ").trim().slice(0, 60);
+    const vin = sanitizeVin(body?.vin);
 
-    if (!car || !part || !contact) {
+    if (!car || !part || contact.length < 5) {
       return NextResponse.json(
-        { ok: false, error: "Заповніть авто, потрібну деталь і контакт." },
+        { ok: false, error: "Заповніть авто, потрібну деталь і коректний контакт." },
         { status: 400 }
       );
     }
@@ -37,6 +47,6 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch {
-    return NextResponse.json({ ok: false, error: "Помилка створення заявки." }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "Помилка створення заявки." }, { status: 400 });
   }
 }

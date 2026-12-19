@@ -3,8 +3,12 @@ import { cookies } from "next/headers";
 
 export const PRO_COOKIE_NAME = "avtoshuk_pro";
 
-function getSecret() {
-  return process.env.SUBSCRIPTION_SECRET || process.env.VERCEL_PROJECT_ID || "avtoshuk-dev-secret-change-me";
+function getSecret(): string | null {
+  const s = process.env.SUBSCRIPTION_SECRET;
+  if (s && s.length >= 16) return s;
+  if (process.env.NODE_ENV !== "production") return "local-dev-only-insecure-secret";
+  // Fail closed in production if SUBSCRIPTION_SECRET is not configured
+  return null;
 }
 
 function getAllowedCodes(): string[] {
@@ -15,34 +19,51 @@ function getAllowedCodes(): string[] {
     .filter(Boolean);
 }
 
-export function isValidAccessCode(input: string): boolean {
-  const code = input.trim().toUpperCase();
-  if (!code) return false;
-  const allowed = getAllowedCodes();
-  if (allowed.length === 0) return false;
-  return allowed.some((c) => c === code);
+function sha256(val: string): Buffer {
+  return crypto.createHash("sha256").update(val).digest();
 }
 
-export function signProToken(code: string): string {
-  const payload = `${code.toUpperCase()}.${Date.now()}`;
-  const sig = crypto.createHmac("sha256", getSecret()).update(payload).digest("hex");
+export function isSubscriptionConfigured(): boolean {
+  return Boolean(getSecret() && getAllowedCodes().length > 0);
+}
+
+export function isValidAccessCode(input: string): boolean {
+  const code = input.trim().toUpperCase();
+  if (!code || code.length > 64) return false;
+  const allowed = getAllowedCodes();
+  if (allowed.length === 0) return false;
+  const inputHash = sha256(code);
+  let match = false;
+  for (const c of allowed) {
+    if (crypto.timingSafeEqual(inputHash, sha256(c))) {
+      match = true;
+    }
+  }
+  return match;
+}
+
+export function signProToken(code: string): string | null {
+  const secret = getSecret();
+  if (!secret) return null;
+  const payload = `${crypto.createHash("sha256").update(code.toUpperCase()).digest("hex").slice(0, 12)}.${Date.now()}`;
+  const sig = crypto.createHmac("sha256", secret).update(payload).digest("hex");
   return `${payload}.${sig}`;
 }
 
 export function verifyProToken(token: string | undefined): boolean {
-  if (!token) return false;
+  const secret = getSecret();
+  if (!secret || !token) return false;
   const parts = token.split(".");
   if (parts.length !== 3) return false;
-  const [code, ts, sig] = parts;
-  if (!code || !ts || !sig) return false;
-  const payload = `${code}.${ts}`;
-  const expected = crypto.createHmac("sha256", getSecret()).update(payload).digest("hex");
+  const [codeHash, ts, sig] = parts;
+  if (!codeHash || !ts || !sig) return false;
+  const payload = `${codeHash}.${ts}`;
+  const expected = crypto.createHmac("sha256", secret).update(payload).digest("hex");
   if (sig.length !== expected.length) return false;
   const validSig = crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
   if (!validSig) return false;
-  // Expire after 30 days
   const ageMs = Date.now() - Number(ts);
-  if (!Number.isFinite(ageMs) || ageMs > 1000 * 60 * 60 * 24 * 30) return false;
+  if (!Number.isFinite(ageMs) || ageMs < 0 || ageMs > 1000 * 60 * 60 * 24 * 30) return false;
   return true;
 }
 

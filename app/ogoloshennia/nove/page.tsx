@@ -9,7 +9,7 @@ async function create(fd: FormData) {
   "use server";
   const s = (k: string) => String(fd.get(k) ?? "").trim();
   const price = Number(s("price"));
-  if (!s("title") || !s("phone") || !(price >= 0)) return;
+  if (!s("title") || s("phone").length < 5 || !Number.isFinite(price) || price < 0 || price > 50_000_000) return;
   const [brand, model] = s("car").split("/");
   const item = await addListing({
     title: s("title").slice(0, 120), price, brand, model, city: s("city"),
