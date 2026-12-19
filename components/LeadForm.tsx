@@ -4,7 +4,7 @@ import Link from "next/link";
 import { cities } from "@/lib/data";
 
 const field =
-  "w-full bg-white/[0.06] border rounded-xl px-4 py-3 text-sm outline-none focus:border-[#C6FF3D]/70 transition";
+  "w-full bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#C6FF3D]/70 transition";
 
 export default function LeadForm({
   kind = "part",
@@ -55,25 +55,24 @@ export default function LeadForm({
 
   if (status === "done") {
     return (
-      <div className="bg-[#C6FF3D]/10 border border-[#C6FF3D]/40 rounded-3xl p-6 text-center space-y-3">
-        <div className="text-3xl">✅</div>
-        <div className="font-bold text-lg text-[#C6FF3D]">Готово!</div>
-        <p className="text-sm text-zinc-200">{msg}</p>
-        <div className="flex flex-wrap justify-center gap-3 pt-1">
+      <div className="bg-[#C6FF3D]/10 border border-[#C6FF3D]/40 rounded-2xl p-5 text-center space-y-2.5">
+        <div className="font-bold text-base text-[#C6FF3D]">✓ Заявку опубліковано</div>
+        <p className="text-xs text-zinc-200">{msg}</p>
+        <div className="flex flex-wrap justify-center gap-2 pt-1">
           {requestUrl && (
             <Link
               href={requestUrl}
-              className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black font-semibold text-sm px-5 py-2.5 rounded-xl transition"
+              className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black font-semibold text-xs px-4 py-2 rounded-xl transition"
             >
-              Відкрити заявку на дашборді →
+              Відкрити на дашборді →
             </Link>
           )}
           <button
             type="button"
             onClick={() => setStatus("idle")}
-            className="text-xs text-zinc-400 underline hover:text-white px-3 py-2"
+            className="text-xs text-zinc-400 underline hover:text-white px-2 py-2"
           >
-            Надіслати ще одну заявку
+            Ще одна
           </button>
         </div>
       </div>
@@ -81,10 +80,13 @@ export default function LeadForm({
   }
 
   return (
-    <form onSubmit={submit} className={`bg-white/[0.04] border rounded-3xl ${compact ? "p-4 md:p-5" : "p-6"} space-y-3`}>
+    <form
+      onSubmit={submit}
+      className={`bg-white/[0.04] border border-white/10 rounded-2xl ${compact ? "p-4 space-y-2.5" : "p-5 space-y-3"}`}
+    >
       {kind === "partner" ? (
         <>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-2.5 md:grid-cols-2">
             <input
               required
               value={name}
@@ -106,7 +108,7 @@ export default function LeadForm({
             placeholder="Які марки або послуги (напр. VAG розборка, ремонт підвіски)"
             className={field}
           />
-          <div className="grid gap-3 md:grid-cols-[1fr_auto]">
+          <div className="grid gap-2.5 md:grid-cols-[1fr_auto]">
             <input
               required
               value={contact}
@@ -116,15 +118,64 @@ export default function LeadForm({
             />
             <button
               disabled={status === "sending"}
-              className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black font-semibold rounded-xl px-7 py-3 whitespace-nowrap transition"
+              className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
             >
               {status === "sending" ? "Надсилаємо…" : "Підключитись"}
             </button>
           </div>
         </>
+      ) : compact ? (
+        <>
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold text-white">Швидка заявка</span>
+            <span className="text-[11px] text-[#C6FF3D]">Безкоштовно</span>
+          </div>
+          <input
+            required
+            value={car}
+            onChange={(e) => setCar(e.target.value)}
+            placeholder="Авто (напр. Skoda Octavia A7 2016)"
+            className={field}
+          />
+          <input
+            required
+            value={part}
+            onChange={(e) => setPart(e.target.value)}
+            placeholder="Яка запчастина потрібна?"
+            className={field}
+          />
+          <div className="grid gap-2.5 grid-cols-2">
+            <input
+              value={vin}
+              onChange={(e) => setVin(e.target.value.toUpperCase())}
+              placeholder="VIN (необовʼязково)"
+              maxLength={17}
+              className={`${field} font-mono text-xs`}
+            />
+            <select value={city} onChange={(e) => setCity(e.target.value)} className={field}>
+              {cities.map((c) => (
+                <option key={c.slug} value={c.name}>{c.name}</option>
+              ))}
+              <option value="Вся Україна">Вся Україна</option>
+            </select>
+          </div>
+          <input
+            required
+            value={contact}
+            onChange={(e) => setContact(e.target.value)}
+            placeholder="Телефон або @telegram (приховано)"
+            className={field}
+          />
+          <button
+            disabled={status === "sending"}
+            className="w-full bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl py-2.5 transition"
+          >
+            {status === "sending" ? "Публікуємо…" : "Отримати ціни від продавців"}
+          </button>
+        </>
       ) : (
         <>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-2.5 md:grid-cols-2">
             <input
               required
               value={car}
@@ -147,7 +198,7 @@ export default function LeadForm({
             placeholder="Яка запчастина потрібна? (напр. передні гальмівні колодки, фара права)"
             className={field}
           />
-          <div className="grid gap-3 md:grid-cols-[180px_1fr_auto]">
+          <div className="grid gap-2.5 md:grid-cols-[170px_1fr_auto]">
             <select value={city} onChange={(e) => setCity(e.target.value)} className={field}>
               {cities.map((c) => (
                 <option key={c.slug} value={c.name}>{c.name}</option>
@@ -158,12 +209,12 @@ export default function LeadForm({
               required
               value={contact}
               onChange={(e) => setContact(e.target.value)}
-              placeholder="Ваш телефон або @telegram для пропозицій"
+              placeholder="Ваш телефон або @telegram (приховано від сторонніх)"
               className={field}
             />
             <button
               disabled={status === "sending"}
-              className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black font-semibold rounded-xl px-7 py-3 whitespace-nowrap transition"
+              className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
             >
               {status === "sending" ? "Публікуємо…" : "Отримати ціни"}
             </button>
@@ -171,11 +222,13 @@ export default function LeadForm({
         </>
       )}
       {status === "error" && <p className="text-xs text-red-400">{msg}</p>}
-      <p className="text-[11px] text-zinc-500">
-        {kind === "partner"
-          ? "Перші 5 заявок від водіїв — безкоштовно, щоб оцінити якість лідів."
-          : "Заявка одразу потрапить на дашборд — продавці запропонують ціни прямо в коментарях."}
-      </p>
+      {!compact && (
+        <p className="text-[11px] text-zinc-500">
+          {kind === "partner"
+            ? "Після оплати підписки відкриваються телефони й Telegram покупців."
+            : "Контакт прихований на сайті — його бачать лише продавці з активною підпискою."}
+        </p>
+      )}
     </form>
   );
 }

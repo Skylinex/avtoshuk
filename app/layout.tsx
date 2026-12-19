@@ -70,9 +70,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </nav>
         </header>
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8">{children}</main>
-        <footer className="border-t mt-10">
-          <div className="max-w-6xl mx-auto px-4 py-10 text-sm text-zinc-400 grid gap-8 md:grid-cols-3">
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-5">{children}</main>
+        <footer className="border-t mt-8">
+          <div className="max-w-6xl mx-auto px-4 py-7 text-sm text-zinc-400 grid gap-6 md:grid-cols-3">
             <div>
               <div className="mb-2"><Logo compact /></div>
               <p>Підбір запчастин за VIN, розшифровка помилок OBD-II і прямі заявки продавцям України.</p>
