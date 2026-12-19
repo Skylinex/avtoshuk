@@ -16,12 +16,12 @@ export const metadata: Metadata = {
 };
 
 const navLinks = [
-  { href: "/zayavky", label: "Дашборд заявок" },
-  { href: "/instrumenty/vin", label: "VIN-декодер" },
-  { href: "/pomylky", label: "Помилки OBD-II" },
+  { href: "/zayavky", label: "Заявки" },
+  { href: "/instrumenty/vin", label: "VIN" },
+  { href: "/pomylky", label: "OBD-II" },
   { href: "/zapchastyny", label: "Запчастини" },
-  { href: "/instrumenty/to", label: "Калькулятор ТО" },
-  { href: "/dlia-biznesu", label: "Для бізнесу" },
+  { href: "/instrumenty/to", label: "ТО" },
+  { href: "/dlia-biznesu", label: "Бізнесу" },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -33,14 +33,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="shrink-0 hover:opacity-90 transition">
               <Logo />
             </Link>
-            <nav className="hidden md:flex gap-5 text-sm text-zinc-400">
+            <nav className="hidden lg:flex items-center gap-6 text-sm text-zinc-400">
               {navLinks.map((n) => (
-                <Link key={n.href} className="hover:text-white transition" href={n.href}>
+                <Link
+                  key={n.href}
+                  className="hover:text-white transition whitespace-nowrap"
+                  href={n.href}
+                >
                   {n.label}
                 </Link>
               ))}
             </nav>
-            <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <div className="ml-auto flex items-center gap-2 sm:gap-2.5 shrink-0">
               <Link
                 href="/auth"
                 className="text-sm text-zinc-300 hover:text-white border border-white/15 px-3 sm:px-4 py-2 rounded-xl whitespace-nowrap transition"
@@ -49,16 +53,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </Link>
               <Link
                 href="/zapyt"
-                className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-xl whitespace-nowrap"
+                className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black text-sm font-semibold px-3.5 sm:px-5 py-2.5 rounded-xl whitespace-nowrap transition"
               >
-                Залишити заявку
+                <span className="sm:hidden">Заявка</span>
+                <span className="hidden sm:inline">Залишити заявку</span>
               </Link>
             </div>
           </div>
-          <nav className="md:hidden border-t border-white/5 overflow-x-auto">
-            <div className="flex gap-4 px-4 py-2 text-xs text-zinc-400 whitespace-nowrap">
+          <nav className="lg:hidden border-t border-white/5 overflow-x-auto">
+            <div className="flex items-center gap-5 px-4 py-2.5 text-xs text-zinc-400 whitespace-nowrap">
               {navLinks.map((n) => (
-                <Link key={n.href} className="hover:text-white" href={n.href}>
+                <Link key={n.href} className="hover:text-white shrink-0" href={n.href}>
                   {n.label}
                 </Link>
               ))}
