@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { cities } from "@/lib/data";
 
 const field =
@@ -26,11 +27,13 @@ export default function LeadForm({
   const [contact, setContact] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
+  const [requestUrl, setRequestUrl] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("sending");
     setMsg("");
+    setRequestUrl(null);
     try {
       const res = await fetch("/api/lead", {
         method: "POST",
@@ -41,6 +44,7 @@ export default function LeadForm({
       if (!res.ok || !data.ok) throw new Error(data.error || "Помилка відправки");
       setStatus("done");
       setMsg(data.message);
+      setRequestUrl(data.requestUrl || null);
       setPart("");
       setContact("");
     } catch (err) {
@@ -55,13 +59,23 @@ export default function LeadForm({
         <div className="text-3xl">✅</div>
         <div className="font-bold text-lg text-[#C6FF3D]">Готово!</div>
         <p className="text-sm text-zinc-200">{msg}</p>
-        <button
-          type="button"
-          onClick={() => setStatus("idle")}
-          className="text-xs text-zinc-400 underline hover:text-white"
-        >
-          Надіслати ще одну заявку
-        </button>
+        <div className="flex flex-wrap justify-center gap-3 pt-1">
+          {requestUrl && (
+            <Link
+              href={requestUrl}
+              className="bg-[#C6FF3D] hover:bg-[#d8ff6e] text-black font-semibold text-sm px-5 py-2.5 rounded-xl transition"
+            >
+              Відкрити заявку на дашборді →
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => setStatus("idle")}
+            className="text-xs text-zinc-400 underline hover:text-white px-3 py-2"
+          >
+            Надіслати ще одну заявку
+          </button>
+        </div>
       </div>
     );
   }
@@ -151,7 +165,7 @@ export default function LeadForm({
               disabled={status === "sending"}
               className="bg-[#C6FF3D] hover:bg-[#d8ff6e] disabled:opacity-60 text-black font-semibold rounded-xl px-7 py-3 whitespace-nowrap transition"
             >
-              {status === "sending" ? "Надсилаємо…" : "Отримати ціни"}
+              {status === "sending" ? "Публікуємо…" : "Отримати ціни"}
             </button>
           </div>
         </>
@@ -160,7 +174,7 @@ export default function LeadForm({
       <p className="text-[11px] text-zinc-500">
         {kind === "partner"
           ? "Перші 5 заявок від водіїв — безкоштовно, щоб оцінити якість лідів."
-          : "Безкоштовно й без реєстрації. Вашу заявку отримають продавці та надішлють ціни."}
+          : "Заявка одразу потрапить на дашборд — продавці запропонують ціни прямо в коментарях."}
       </p>
     </form>
   );

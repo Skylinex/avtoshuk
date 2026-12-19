@@ -1,14 +1,24 @@
 import { NextResponse } from "next/server";
+import { createRequest } from "@/lib/requests-store";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const kind = body?.kind === "partner" ? "partner" : "part";
     const contact = String(body?.contact ?? "").trim().slice(0, 120);
-    const city = String(body?.city ?? "").trim().slice(0, 80);
+    const city = String(body?.city ?? "Київ").trim().slice(0, 80);
 
     if (!contact) {
       return NextResponse.json({ ok: false, error: "Вкажіть телефон або Telegram для відповіді." }, { status: 400 });
+    }
+
+    let requestId: string | null = null;
+    if (kind === "part") {
+      const car = String(body?.car ?? "").trim() || "Не вказано";
+      const part = String(body?.part ?? "").trim() || "Запчастина";
+      const vin = String(body?.vin ?? "").trim();
+      const created = await createRequest({ car, vin, part, city, contact });
+      requestId = created.id;
     }
 
     const lines =
@@ -27,7 +37,8 @@ export async function POST(req: Request) {
             `Що потрібно: ${String(body?.part ?? "—").slice(0, 300)}`,
             `Місто: ${city || "—"}`,
             `Контакт: ${contact}`,
-          ];
+            requestId ? `Дашборд: https://avtoshuk.com/zayavky/${requestId}` : "",
+          ].filter(Boolean);
 
     const token = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -46,14 +57,15 @@ export async function POST(req: Request) {
       deliveredToTelegram = tgRes.ok;
     }
 
-    console.log("[LEAD]", { kind, deliveredToTelegram, city, car: body?.car, part: body?.part });
-
     return NextResponse.json({
       ok: true,
       deliveredToTelegram,
-      message: deliveredToTelegram
-        ? "Заявку надіслано продавцям у Telegram! Очікуйте пропозиції з цінами."
-        : "Заявку прийнято! Ми підбираємо пропозиції та зв'яжемося з вами.",
+      requestId,
+      requestUrl: requestId ? `/zayavky/${requestId}` : null,
+      message:
+        kind === "partner"
+          ? "Заявку партнера прийнято! Скоро зв'яжемося для підключення."
+          : "Заявку опубліковано на дашборді! Постачальники вже можуть пропонувати ціни в коментарях.",
     });
   } catch {
     return NextResponse.json({ ok: false, error: "Не вдалося обробити заявку. Спробуйте ще раз." }, { status: 500 });

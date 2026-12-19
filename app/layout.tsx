@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 const navLinks = [
+  { href: "/zayavky", label: "Дашборд заявок" },
   { href: "/instrumenty/vin", label: "VIN-декодер" },
   { href: "/pomylky", label: "Помилки OBD-II" },
   { href: "/zapchastyny", label: "Запчастини" },

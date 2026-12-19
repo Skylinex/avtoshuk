@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { brands, cities } from "@/lib/data";
 import { obdCodes } from "@/lib/obd";
+import { listRequests } from "@/lib/requests-store";
 import LeadForm from "@/components/LeadForm";
+
+export const dynamic = "force-dynamic";
 
 const card = "bg-white/[0.04] border rounded-3xl p-6";
 
-export default function Home() {
+export default async function Home() {
+  const latestRequests = (await listRequests()).slice(0, 3);
   return (
     <div className="space-y-8">
       <section className="pt-8 pb-2 space-y-6">
@@ -23,6 +27,42 @@ export default function Home() {
         </div>
 
         <LeadForm compact />
+      </section>
+
+      <section className={card}>
+        <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
+          <div>
+            <h2 className="font-semibold text-lg">Свіжі заявки на дашборді</h2>
+            <p className="text-xs text-zinc-400">Постачальники вже пропонують ціни прямо в коментарях.</p>
+          </div>
+          <Link href="/zayavky" className="text-sm text-[#C6FF3D] font-medium">
+            Усі заявки →
+          </Link>
+        </div>
+        <div className="grid gap-3 md:grid-cols-3">
+          {latestRequests.map((r) => {
+            const best = r.offers.length ? Math.min(...r.offers.map((o) => o.price)) : null;
+            return (
+              <Link
+                key={r.id}
+                href={`/zayavky/${r.id}`}
+                className="bg-white/[0.03] border rounded-2xl p-4 hover:border-[#C6FF3D]/60 transition flex flex-col justify-between gap-2"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-[#C6FF3D]">{r.city}</span>
+                    <span className="text-zinc-500">{r.offers.length} проп.</span>
+                  </div>
+                  <div className="font-semibold text-sm mt-1.5 line-clamp-2">{r.part}</div>
+                  <div className="text-xs text-zinc-400 mt-1">{r.car}</div>
+                </div>
+                <div className="text-xs font-semibold text-[#C6FF3D] pt-1">
+                  {best !== null ? `від ${best.toLocaleString("uk-UA")} ₴ →` : "Запропонувати ціну →"}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
       </section>
 
       <section className="grid gap-4 md:grid-cols-3">

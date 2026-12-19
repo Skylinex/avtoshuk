@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const u = (p: string) => ({ url: `${SITE.url}${p}`, lastModified: new Date() });
   return [
     u("/"),
+    u("/zayavky"),
     u("/zapyt"),
     u("/instrumenty/vin"),
     u("/instrumenty/to"),
