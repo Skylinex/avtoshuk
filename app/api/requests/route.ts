@@ -1,11 +1,18 @@
 import { NextResponse } from "next/server";
 import { createRequest, listRequests } from "@/lib/requests-store";
+import { hasActiveSubscription, maskContact } from "@/lib/subscription";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const requests = await listRequests();
-  return NextResponse.json({ ok: true, requests });
+  const isPro = await hasActiveSubscription();
+  const raw = await listRequests();
+  const requests = raw.map((r) => ({
+    ...r,
+    contact: isPro ? r.contact : maskContact(r.contact),
+    contactLocked: !isPro,
+  }));
+  return NextResponse.json({ ok: true, isPro, requests });
 }
 
 export async function POST(req: Request) {
@@ -25,7 +32,10 @@ export async function POST(req: Request) {
     }
 
     const created = await createRequest({ car, vin, part, city, contact });
-    return NextResponse.json({ ok: true, request: created }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, request: { ...created, contact: maskContact(created.contact), contactLocked: true } },
+      { status: 201 }
+    );
   } catch {
     return NextResponse.json({ ok: false, error: "Помилка створення заявки." }, { status: 500 });
   }

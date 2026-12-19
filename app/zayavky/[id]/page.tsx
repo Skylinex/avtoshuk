@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRequestById } from "@/lib/requests-store";
+import { hasActiveSubscription, maskContact } from "@/lib/subscription";
 import OfferForm from "@/components/OfferForm";
+import ContactGate from "@/components/ContactGate";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +25,8 @@ export default async function Page({ params }: P) {
   const r = await getRequestById(id);
   if (!r) notFound();
 
+  const isPro = await hasActiveSubscription();
+  const visibleContact = isPro ? r.contact : maskContact(r.contact);
   const sortedOffers = [...r.offers].sort((a, b) => a.price - b.price);
   const bestPrice = sortedOffers.length ? sortedOffers[0].price : null;
 
@@ -52,16 +56,12 @@ export default async function Page({ params }: P) {
           <p className="text-zinc-300 mt-1 text-base">{r.car}</p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 text-sm">
-          <div className="bg-white/[0.04] border rounded-xl p-3">
-            <div className="text-xs text-zinc-500">VIN-код</div>
-            <div className="font-mono mt-0.5">{r.vin || "Не вказано"}</div>
-          </div>
-          <div className="bg-white/[0.04] border rounded-xl p-3">
-            <div className="text-xs text-zinc-500">Контакт покупця</div>
-            <div className="font-medium mt-0.5 text-[#C6FF3D]">{r.contact}</div>
-          </div>
+        <div className="bg-white/[0.04] border rounded-xl p-3 text-sm">
+          <div className="text-xs text-zinc-500">VIN-код</div>
+          <div className="font-mono mt-0.5">{r.vin || "Не вказано"}</div>
         </div>
+
+        <ContactGate contact={visibleContact} unlocked={isPro} />
       </div>
 
       <section className="space-y-3">
@@ -88,19 +88,17 @@ export default async function Page({ params }: P) {
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold">{o.supplierName}</span>
-                      {idx === 0 && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#C6FF3D] text-black font-semibold">
-                          Найкраща ціна
-                        </span>
-                      )}
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-zinc-300">
-                        {o.condition === "used" ? "Б/у" : "Нова"}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold">{o.supplierName}</span>
+                    {idx === 0 && (
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#C6FF3D] text-black font-semibold">
+                        Найкраща ціна
                       </span>
-                      <span className="text-[11px] text-zinc-400">{o.availability}</span>
-                    </div>
+                    )}
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-zinc-300">
+                      {o.condition === "used" ? "Б/у" : "Нова"}
+                    </span>
+                    <span className="text-[11px] text-zinc-400">{o.availability}</span>
                   </div>
                   <div className="text-xl font-extrabold text-[#C6FF3D]">
                     {o.price.toLocaleString("uk-UA")} ₴

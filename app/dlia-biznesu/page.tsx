@@ -1,34 +1,51 @@
 import type { Metadata } from "next";
+import { hasActiveSubscription } from "@/lib/subscription";
 import LeadForm from "@/components/LeadForm";
+import SubscriptionBox from "@/components/SubscriptionBox";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Для бізнесу: отримуйте заявки на запчастини в Telegram",
-  description: "Підключіть авторозборку, магазин запчастин або СТО до потоку гарячих заявок від водіїв України.",
+  title: "Для бізнесу: відкрийте контакти покупців запчастин",
+  description: "Купіть підписку, щоб бачити телефони й Telegram покупців на дашборді заявок Автошук.",
 };
 
 const plans = [
   {
     name: "Тест-драйв",
     price: "0 ₴",
-    note: "перші 5 заявок",
-    items: ["Заявки по вашим маркам у Telegram", "Без прив'язки картки", "Перевіряєте якість лідів"],
+    note: "залишати ціни в коментарях",
+    items: [
+      "Перегляд усіх заявок на дашборді",
+      "Можна публікувати свої ціни в коментарях",
+      "Контакти покупців приховані",
+    ],
   },
   {
     name: "Базовий",
     price: "500 ₴ / міс",
-    note: "1 місто або до 3 марок",
-    items: ["Заявки з контактом водія в реальному часі", "Фото/VIN (коли вказані)", "Прямий продаж без комісії"],
+    note: "повний доступ до контактів",
+    items: [
+      "Відкриті телефони й Telegram покупців",
+      "Код доступу одразу після оплати",
+      "Без комісії з продажів",
+    ],
     highlight: true,
   },
   {
     name: "Профі",
     price: "1 200 ₴ / міс",
-    note: "уся Україна, усі марки",
-    items: ["Необмежені заявки з усіх розділів", "Пріоритетна картка на сторінці СТО", "Персональна підтримка"],
+    note: "пріоритет + Telegram-сповіщення",
+    items: [
+      "Усе з тарифу «Базовий»",
+      "Миттєві сповіщення про нові заявки в Telegram",
+      "Виділена картка партнера на сайті",
+    ],
   },
 ];
 
-export default function Page() {
+export default async function Page() {
+  const isPro = await hasActiveSubscription();
   return (
     <div className="max-w-4xl space-y-8">
       <div>
@@ -36,12 +53,14 @@ export default function Page() {
           Для авторозборок, магазинів і СТО
         </span>
         <h1 className="text-3xl md:text-4xl font-bold">
-          Отримуйте <span className="text-[#C6FF3D]">гарячі заявки</span> прямо в Telegram
+          Відкрийте <span className="text-[#C6FF3D]">контакти покупців</span> з підпискою
         </h1>
         <p className="text-zinc-400 mt-2 max-w-2xl">
-          Водій уже знає, що йому потрібно, і залишає заявку з авто й контактом. Ви просто відповідаєте ціною — без витрат на дорогу рекламу.
+          Усі заявки на дашборді видно безкоштовно, але телефони й Telegram водіїв приховані — вони відкриваються лише бізнесам із активною підпискою.
         </p>
       </div>
+
+      <SubscriptionBox active={isPro} />
 
       <div className="grid gap-4 md:grid-cols-3">
         {plans.map((p) => (
@@ -64,7 +83,7 @@ export default function Page() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Підключити розборку, магазин чи СТО</h2>
+        <h2 className="text-xl font-semibold">Оформити підписку / отримати код доступу</h2>
         <LeadForm kind="partner" />
       </section>
     </div>
