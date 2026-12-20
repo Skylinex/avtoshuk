@@ -219,7 +219,7 @@ export async function decideOfferTx(
     }
 
     let nextRequestStatus: "open" | "closed" = reqRow.status === "closed" ? "closed" : "open";
-    let nextOfferStatus: OfferStatus = decision === "accept" ? "accepted" : "rejected";
+    const nextOfferStatus: OfferStatus = decision === "accept" ? "accepted" : "rejected";
 
     if (decision === "accept") {
       await client.query(

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
@@ -13,13 +13,19 @@ const toolLinks = [
 
 export default function Header() {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
+  const [toolsMenuPath, setToolsMenuPath] = useState<string | null>(null);
 
-  useEffect(() => {
-    setMobileOpen(false);
-    setToolsOpen(false);
-  }, [pathname]);
+  const mobileOpen = mobileMenuPath === pathname;
+  const toolsOpen = toolsMenuPath === pathname;
+  const setMobileOpen = (updater: boolean | ((v: boolean) => boolean)) => {
+    const next = typeof updater === "function" ? updater(mobileOpen) : updater;
+    setMobileMenuPath(next ? pathname : null);
+  };
+  const setToolsOpen = (updater: boolean | ((v: boolean) => boolean)) => {
+    const next = typeof updater === "function" ? updater(toolsOpen) : updater;
+    setToolsMenuPath(next ? pathname : null);
+  };
 
   const navItemClass = (href: string) =>
     `text-sm whitespace-nowrap transition min-h-[44px] inline-flex items-center ${
