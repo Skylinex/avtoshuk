@@ -39,9 +39,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     const body = await req.json();
-    const supplierName = String(body?.supplierName ?? user.name ?? "").trim().slice(0, 80);
+    // Always bind supplier identity and contact to the authenticated session profile
+    const supplierName = user.name.trim().slice(0, 80);
+    const contact = (user.phone.trim() || user.email.trim()).slice(0, 120);
     const price = Number(body?.price);
-    const contact = String(body?.contact ?? user.phone ?? "").trim().slice(0, 120);
     const condition = body?.condition === "used" ? "used" : "new";
     const rawAvail = String(body?.availability ?? "В наявності").trim();
     const availability = ALLOWED_AVAILABILITY.has(rawAvail) ? rawAvail : "В наявності";
@@ -51,7 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (!supplierName || contact.length < 5 || !Number.isFinite(price) || price <= 0 || price > 5_000_000) {
       return NextResponse.json(
-        { ok: false, error: "Вкажіть назву, коректну ціну (1–5 000 000 ₴) та контакт." },
+        { ok: false, error: "Вкажіть коректну ціну (1–5 000 000 ₴). Імʼя й контакт беруться з вашого профілю." },
         { status: 400 }
       );
     }

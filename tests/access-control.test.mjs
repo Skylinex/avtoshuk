@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 
-// Mirror-free real module tests via Node 22 TS type stripping or compiled check.
-// We test the exact access-control & serialization logic AND API endpoint rules.
 import {
   canCreateOffer,
   canViewRequestPrivateData,
@@ -71,6 +71,10 @@ const adminUser = {
   role: "admin",
   name: "Адмін",
 };
+
+function read(rel) {
+  return fs.readFileSync(path.join(process.cwd(), rel), "utf8");
+}
 
 // 1. Anonymous user does NOT see buyer contacts
 test("1. Anonymous user cannot see raw buyer contact", () => {
@@ -159,4 +163,55 @@ test("9. Admin rights are protected", () => {
   assert.equal(isAdminUser(supplierUser), false);
   assert.equal(isAdminUser(adminUser), true);
   assert.equal(canViewRequestPrivateData(adminUser, sampleRealRequest), true);
+});
+
+// 10. Free supplier access ignores legacy PRO_GATE_ENABLED setting
+test("10. Free supplier access works even when PRO_GATE_ENABLED=true", () => {
+  const prev = process.env.PRO_GATE_ENABLED;
+  process.env.PRO_GATE_ENABLED = "true";
+  try {
+    const anonDto = serializeRequestForUser(sampleRealRequest, null);
+    assert.equal(anonDto.contactLocked, true);
+    assert.equal(anonDto.vinLocked, true);
+
+    const supDto = serializeRequestForUser(sampleRealRequest, supplierUser);
+    assert.equal(supDto.contactLocked, false);
+    assert.equal(supDto.vinLocked, false);
+    assert.equal(canCreateOffer(supplierUser, sampleRealRequest).ok, true);
+  } finally {
+    if (prev === undefined) delete process.env.PRO_GATE_ENABLED;
+    else process.env.PRO_GATE_ENABLED = prev;
+  }
+});
+
+// 11. Registration route strictly forbids self-assigning admin role
+test("11. Register API cannot create admin accounts", () => {
+  const registerCode = read("app/api/auth/register/route.ts");
+  assert.match(registerCode, /role\s*=\s*body\?\.role\s*===\s*"supplier"\s*\?\s*"supplier"\s*:\s*"buyer"/);
+
+  const authCode = read("lib/auth.ts");
+  assert.match(authCode, /role:\s*input\.role\s*===\s*"supplier"\s*\?\s*"supplier"\s*:\s*"buyer"/);
+});
+
+// 12. Offer creation binds supplierName, contact, and supplierId strictly to session profile
+test("12. POST /api/requests/[id]/offers binds supplierName & contact to session user", () => {
+  const offersRoute = read("app/api/requests/[id]/offers/route.ts");
+  assert.ok(!offersRoute.includes("body?.supplierName"), "Must not accept spoofed supplierName from body");
+  assert.ok(!offersRoute.includes("body?.contact"), "Must not accept spoofed contact from body");
+  assert.ok(offersRoute.includes("supplierId: user.id"));
+  assert.ok(offersRoute.includes("canCreateOffer(user, existingReq)"));
+});
+
+// 13. API and SSR pages always sanitize via serializeRequestForUser
+test("13. /api/requests, /zayavky, and /zayavky/[id] use serializeRequestForUser without PRO cookie bypass", () => {
+  for (const file of [
+    "app/api/requests/route.ts",
+    "app/zayavky/page.tsx",
+    "app/zayavky/[id]/page.tsx",
+  ]) {
+    const code = read(file);
+    assert.ok(code.includes("serializeRequestForUser"), `${file} must use serializeRequestForUser`);
+    assert.ok(!code.includes("hasActiveSubscription"), `${file} must not bypass auth via old subscription cookie`);
+    assert.ok(!code.includes("PRO_GATE_ENABLED"), `${file} must not branch on PRO_GATE_ENABLED`);
+  }
 });
