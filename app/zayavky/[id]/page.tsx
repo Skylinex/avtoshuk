@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRequestById } from "@/lib/requests-store";
 import { getCurrentUser } from "@/lib/auth";
+import { canCreateOffer, serializeRequestForUser } from "@/lib/access";
 import { listRequestEvents } from "@/lib/marketplace";
-import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import OfferForm from "@/components/OfferForm";
 import OfferDecisionButtons from "@/components/OfferDecisionButtons";
 import ContactGate from "@/components/ContactGate";
@@ -35,18 +35,13 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function Page({ params }: P) {
   const { id } = await params;
-  const r = await getRequestById(id);
-  if (!r) notFound();
+  const raw = await getRequestById(id);
+  if (!raw) notFound();
 
-  const paywall = isPaywallEnabled();
   const user = await getCurrentUser();
-  const isPro =
-    (!paywall && user?.role === "supplier") ||
-    Boolean(user?.isPro) ||
-    (await hasActiveSubscription()) ||
-    (Boolean(user) && user?.id === r.ownerId);
-  const visibleContact = isPro ? r.contact : maskContact(r.contact);
-  const isOwner = Boolean(user && r.ownerId && user.id === r.ownerId);
+  const r = serializeRequestForUser(raw, user);
+  const isOwner = Boolean(user && raw.ownerId && user.id === raw.ownerId);
+  const offerAccess = canCreateOffer(user, raw);
   const sortedOffers = [...r.offers].sort((a, b) => a.price - b.price);
   const bestPrice = sortedOffers.length ? sortedOffers[0].price : null;
   const events = await listRequestEvents(r.id);
@@ -102,25 +97,27 @@ export default async function Page({ params }: P) {
         </div>
 
         <div className="grid gap-2.5 sm:grid-cols-4 text-xs">
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
             <div className="text-[#64748B]">VIN-код</div>
-            <div className="font-mono mt-0.5 text-[#1E293B] truncate">{r.vin || "Не вказано"}</div>
+            <div className="font-mono mt-0.5 text-[#1E293B] truncate">
+              {r.vin ? (r.vinLocked ? `${r.vin} (приховано)` : r.vin) : "Не вказано"}
+            </div>
           </div>
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
             <div className="text-[#64748B]">Бажаний стан</div>
             <div className="mt-0.5 text-[#1E293B]">{CONDITION_LABELS[r.conditionPref ?? "any"] ?? "Будь-який"}</div>
           </div>
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
             <div className="text-[#64748B]">Бюджет</div>
             <div className="mt-0.5 text-[#1E293B]">{r.budget || "Не вказано"}</div>
           </div>
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5">
             <div className="text-[#64748B]">Доставка</div>
             <div className="mt-0.5 text-[#1E293B]">{r.deliveryPref || "Нова пошта"}</div>
           </div>
         </div>
 
-        <ContactGate contact={visibleContact} unlocked={isPro} freeMode={!paywall} />
+        <ContactGate contact={r.contact} unlocked={!r.contactLocked} freeMode />
 
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs text-amber-900 leading-relaxed">
           <strong>Перед оплатою перевірте сумісність:</strong> звірте каталожний номер або VIN, попросіть реальні фото деталі й уточніть умови повернення та огляду на пошті.
@@ -255,7 +252,21 @@ export default async function Page({ params }: P) {
         </section>
       )}
 
-      <OfferForm requestId={r.id} />
+      {offerAccess.ok ? (
+        <OfferForm requestId={r.id} />
+      ) : (
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-sm text-[#334155]">{offerAccess.error}</p>
+          {!user && (
+            <Link
+              href="/auth?mode=register&role=supplier"
+              className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-[10px] bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-xs font-semibold whitespace-nowrap transition shrink-0"
+            >
+              Зареєструватися як продавець →
+            </Link>
+          )}
+        </div>
+      )}
     </div>
   );
 }

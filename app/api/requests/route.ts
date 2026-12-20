@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createRequest, listRequests } from "@/lib/requests-store";
 import { getCurrentUser } from "@/lib/auth";
-import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
+import { serializeRequestForUser } from "@/lib/access";
 import { checkRateLimit, sanitizeVin, verifySameOrigin } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
@@ -10,24 +10,15 @@ export async function GET(req: Request) {
   const limitErr = checkRateLimit(req, "requests-get", 60, 60_000);
   if (limitErr) return limitErr;
 
-  const paywall = isPaywallEnabled();
   const user = await getCurrentUser();
-  const hasPro = await hasActiveSubscription();
-  const canViewAllContacts =
-    (!paywall && user?.role === "supplier") ||
-    Boolean(user?.isPro) ||
-    hasPro;
-
   const raw = await listRequests();
-  const requests = raw.map((r) => {
-    const allowed = canViewAllContacts || (Boolean(user) && user?.id === r.ownerId);
-    return {
-      ...r,
-      contact: allowed ? r.contact : maskContact(r.contact),
-      contactLocked: !allowed,
-    };
+  const requests = raw.map((r) => serializeRequestForUser(r, user));
+
+  return NextResponse.json({
+    ok: true,
+    freeMode: true,
+    requests,
   });
-  return NextResponse.json({ ok: true, freeMode: !paywall, isPro: canViewAllContacts, requests });
 }
 
 export async function POST(req: Request) {
@@ -38,6 +29,7 @@ export async function POST(req: Request) {
   if (limitErr) return limitErr;
 
   try {
+    const user = await getCurrentUser();
     const body = await req.json();
     const car = String(body?.car ?? "").trim().slice(0, 120);
     const part = String(body?.part ?? "").trim().slice(0, 300);
@@ -52,9 +44,17 @@ export async function POST(req: Request) {
       );
     }
 
-    const created = await createRequest({ car, vin, part, city, contact });
+    const created = await createRequest({
+      car,
+      vin,
+      part,
+      city,
+      contact,
+      ownerId: user?.id ?? null,
+    });
+
     return NextResponse.json(
-      { ok: true, request: { ...created, contact: maskContact(created.contact), contactLocked: true } },
+      { ok: true, request: serializeRequestForUser(created, user) },
       { status: 201 }
     );
   } catch {

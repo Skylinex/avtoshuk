@@ -3,7 +3,13 @@ import { cookies } from "next/headers";
 import { ensureDbSchema, getPool, isDbConfigured } from "@/lib/db";
 
 export const SESSION_COOKIE_NAME = "avtoshuk_session";
-export type UserRole = "buyer" | "supplier";
+export type UserRole = "buyer" | "supplier" | "admin";
+
+function normalizeRole(raw: unknown): UserRole {
+  if (raw === "admin") return "admin";
+  if (raw === "supplier") return "supplier";
+  return "buyer";
+}
 
 export type SafeUser = {
   id: string;
@@ -93,7 +99,7 @@ export async function findUserByEmail(email: string): Promise<StoredUser | null>
       id: r.id,
       email: r.email,
       passwordHash: r.password_hash,
-      role: r.role === "supplier" ? "supplier" : "buyer",
+      role: normalizeRole(r.role),
       name: r.name,
       phone: r.phone,
       city: r.city,
@@ -119,7 +125,7 @@ export async function findUserById(id: string): Promise<SafeUser | null> {
     return {
       id: r.id,
       email: r.email,
-      role: r.role === "supplier" ? "supplier" : "buyer",
+      role: normalizeRole(r.role),
       name: r.name,
       phone: r.phone,
       city: r.city,

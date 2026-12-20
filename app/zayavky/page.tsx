@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { isDbConfigured, listRequests } from "@/lib/requests-store";
 import { getCurrentUser } from "@/lib/auth";
-import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
+import { serializeRequestForUser } from "@/lib/access";
 import RequestBoard from "@/components/RequestBoard";
 
 export const dynamic = "force-dynamic";
@@ -14,15 +14,9 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const paywall = isPaywallEnabled();
   const user = await getCurrentUser();
-  const hasPro = await hasActiveSubscription();
-  const canViewAll = (!paywall && user?.role === "supplier") || Boolean(user?.isPro) || hasPro;
   const raw = await listRequests();
-  const requests = raw.map((r) => {
-    const allowed = canViewAll || (Boolean(user) && user?.id === r.ownerId);
-    return { ...r, contact: allowed ? r.contact : maskContact(r.contact) };
-  });
+  const requests = raw.map((r) => serializeRequestForUser(r, user));
   const hasDb = isDbConfigured();
 
   return (

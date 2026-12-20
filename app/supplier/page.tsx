@@ -3,10 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { countUnreadNotifications } from "@/lib/marketplace";
-import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import { listOffersBySupplier, listRequests } from "@/lib/requests-store";
 import { LogoutButton } from "@/components/AccountActions";
-import SubscriptionBox from "@/components/SubscriptionBox";
 
 export const dynamic = "force-dynamic";
 
@@ -19,15 +17,14 @@ export default async function Page() {
   if (!user) redirect("/auth?role=supplier");
   if (user.role === "buyer") redirect("/cabinet");
 
-  const paywall = isPaywallEnabled();
-  const [hasCookiePro, allRequests, myOffers, unreadCount] = await Promise.all([
-    hasActiveSubscription(),
+  const [allRequests, myOffers, unreadCount] = await Promise.all([
     listRequests(),
     listOffersBySupplier(user.id),
     countUnreadNotifications(user.id),
   ]);
-  const isPro = !paywall || user.isPro || hasCookiePro;
-  const openRequests = allRequests.filter((r) => r.status === "open");
+  const openRequests = allRequests.filter((r) => r.status === "open" && !r.isDemo);
+  const exampleRequests = allRequests.filter((r) => r.status === "open" && r.isDemo);
+  const visibleFeed = openRequests.length > 0 ? openRequests : exampleRequests;
 
   return (
     <div className="space-y-6">
@@ -39,12 +36,8 @@ export default async function Page() {
           <h1 className="text-3xl font-bold">{user.name}</h1>
           <p className="text-sm text-[#64748B] mt-1">
             {user.email} · {user.city} ·{" "}
-            <span className={isPro ? "text-[#168FE0]" : "text-amber-700"}>
-              {!paywall
-                ? "Усі контакти відкриті безкоштовно"
-                : isPro
-                ? "Підписка Pro активна"
-                : "Безкоштовний тариф (контакти приховані)"}
+            <span className="text-[#0E8763] font-medium">
+              Безкоштовний доступ до всіх заявок і контактів
             </span>
           </p>
         </div>
@@ -70,17 +63,13 @@ export default async function Page() {
         </div>
       </div>
 
-      {paywall ? (
-        <SubscriptionBox active={isPro} />
-      ) : (
-        <div className="bg-[#168FE0]/10 border border-[#168FE0]/35 rounded-2xl px-4 py-3 text-sm text-[#168FE0]">
-          ✓ На час запуску всі функції та контакти покупців повністю безкоштовні для постачальників.
-        </div>
-      )}
+      <div className="bg-[#16B887]/10 border border-[#16B887]/35 rounded-2xl px-4 py-3 text-sm text-[#0E8763]">
+        ✓ Весь функціонал для продавців повністю безкоштовний: 0 ₴, 0% комісії, необмежені пропозиції та відкриті контакти покупців.
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="bg-white border rounded-2xl p-4">
-          <div className="text-xs text-[#64748B]">Відкритих заявок</div>
+          <div className="text-xs text-[#64748B]">Реальних відкритих заявок</div>
           <div className="text-2xl font-extrabold mt-1">{openRequests.length}</div>
         </div>
         <div className="bg-white border rounded-2xl p-4">
@@ -89,24 +78,31 @@ export default async function Page() {
         </div>
         <div className="bg-white border rounded-2xl p-4">
           <div className="text-xs text-[#64748B]">Доступ до контактів</div>
-          <div className="text-2xl font-extrabold mt-1">{isPro ? "Відкрито" : "Закрито"}</div>
+          <div className="text-2xl font-extrabold text-[#0E8763] mt-1">Безкоштовно</div>
         </div>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">Свіжі відкриті заявки</h2>
+        <h2 className="text-xl font-bold">
+          {openRequests.length > 0 ? "Свіжі відкриті заявки" : "Приклади заявок у стрічці"}
+        </h2>
         <div className="grid gap-3 md:grid-cols-2">
-          {openRequests.slice(0, 8).map((r) => (
+          {visibleFeed.slice(0, 8).map((r) => (
             <Link
               key={r.id}
               href={`/zayavky/${r.id}`}
               className="bg-white border rounded-2xl p-4 hover:border-[#168FE0]/60 transition space-y-1.5"
             >
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#168FE0]">{r.city}</span>
-                <span className="text-[#64748B] font-mono">
-                  {isPro ? r.contact : maskContact(r.contact)}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[#168FE0]">{r.city}</span>
+                  {r.isDemo && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+                      Приклад
+                    </span>
+                  )}
+                </div>
+                <span className="text-[#64748B] font-mono">{r.contact}</span>
               </div>
               <div className="font-semibold">{r.part}</div>
               <div className="text-xs text-[#64748B]">{r.car}</div>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { addOffer, getRequestById } from "@/lib/requests-store";
 import { createNotification, recordRequestEvent } from "@/lib/marketplace";
+import { canCreateOffer } from "@/lib/access";
 import { getCurrentUser } from "@/lib/auth";
 import { checkRateLimit, verifySameOrigin } from "@/lib/security";
 
@@ -19,10 +20,29 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ ok: false, error: "Некоректний ідентифікатор заявки." }, { status: 400 });
     }
 
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { ok: false, error: "Увійдіть або зареєструйтеся як продавець, щоб залишати пропозиції." },
+        { status: 401 }
+      );
+    }
+
+    const existingReq = await getRequestById(id);
+    if (!existingReq) {
+      return NextResponse.json({ ok: false, error: "Заявку не знайдено." }, { status: 404 });
+    }
+
+    const access = canCreateOffer(user, existingReq);
+    if (!access.ok) {
+      return NextResponse.json({ ok: false, error: access.error }, { status: access.code });
+    }
+
     const body = await req.json();
-    const supplierName = String(body?.supplierName ?? "").trim().slice(0, 80);
+    // Always bind supplier identity and contact to the authenticated session profile
+    const supplierName = user.name.trim().slice(0, 80);
+    const contact = (user.phone.trim() || user.email.trim()).slice(0, 120);
     const price = Number(body?.price);
-    const contact = String(body?.contact ?? "").trim().slice(0, 120);
     const condition = body?.condition === "used" ? "used" : "new";
     const rawAvail = String(body?.availability ?? "В наявності").trim();
     const availability = ALLOWED_AVAILABILITY.has(rawAvail) ? rawAvail : "В наявності";
@@ -32,17 +52,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (!supplierName || contact.length < 5 || !Number.isFinite(price) || price <= 0 || price > 5_000_000) {
       return NextResponse.json(
-        { ok: false, error: "Вкажіть назву, коректну ціну (1–5 000 000 ₴) та контакт." },
+        { ok: false, error: "Вкажіть коректну ціну (1–5 000 000 ₴). Імʼя й контакт беруться з вашого профілю." },
         { status: 400 }
       );
     }
 
-    const existingReq = await getRequestById(id);
-    if (!existingReq) {
-      return NextResponse.json({ ok: false, error: "Заявку не знайдено." }, { status: 404 });
-    }
-
-    const user = await getCurrentUser();
     const offer = await addOffer(id, {
       supplierName,
       price: Math.round(price),
@@ -52,7 +66,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       delivery,
       comment,
       contact,
-      supplierId: user?.id ?? null,
+      supplierId: user.id, // always taken from authenticated session
     });
 
     if (!offer) {
@@ -61,12 +75,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     await recordRequestEvent({
       requestId: id,
-      actorId: user?.id ?? null,
+      actorId: user.id,
       eventType: "offer_created",
       summary: `Нова пропозиція від ${offer.supplierName}: ${offer.price.toLocaleString("uk-UA")} ₴ (${offer.condition === "used" ? "б/у" : "нова"}).`,
     });
 
-    if (existingReq.ownerId && existingReq.ownerId !== user?.id) {
+    if (existingReq.ownerId && existingReq.ownerId !== user.id) {
       await createNotification({
         userId: existingReq.ownerId,
         kind: "new_offer",

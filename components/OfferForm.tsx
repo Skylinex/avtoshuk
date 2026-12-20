@@ -14,19 +14,18 @@ const TEMPLATES = [
 
 export default function OfferForm({ requestId }: { requestId: string }) {
   const router = useRouter();
-  const [supplierName, setSupplierName] = useState("");
   const [price, setPrice] = useState("");
   const [condition, setCondition] = useState<"new" | "used">("new");
   const [availability, setAvailability] = useState("В наявності");
   const [warranty, setWarranty] = useState("14 днів на перевірку");
   const [delivery, setDelivery] = useState("Нова пошта");
   const [comment, setComment] = useState("");
-  const [contact, setContact] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [err, setErr] = useState("");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (status === "sending") return;
     setStatus("sending");
     setErr("");
     try {
@@ -34,22 +33,18 @@ export default function OfferForm({ requestId }: { requestId: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          supplierName,
           price: Number(price),
           condition,
           availability,
           warranty,
           delivery,
           comment,
-          contact,
         }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Помилка відправки");
-      setSupplierName("");
       setPrice("");
       setComment("");
-      setContact("");
       setStatus("idle");
       router.refresh();
     } catch (e2) {
@@ -63,11 +58,11 @@ export default function OfferForm({ requestId }: { requestId: string }) {
       <div>
         <h3 className="text-lg font-bold">Запропонувати ціну (для продавців)</h3>
         <p className="text-xs text-[#64748B] mt-0.5">
-          Вкажіть ціну, стан, гарантію та доставку — покупець бачить усі умови прозоро.
+          Назва магазину та контакт підставляються автоматично з вашого профілю.
         </p>
       </div>
 
-      {/* Quick templates from ChatGPT roadmap */}
+      {/* Quick templates */}
       <div className="flex flex-wrap gap-1.5">
         {TEMPLATES.map((t) => (
           <button
@@ -85,14 +80,7 @@ export default function OfferForm({ requestId }: { requestId: string }) {
         ))}
       </div>
 
-      <div className="grid gap-2.5 md:grid-cols-2">
-        <input
-          required
-          value={supplierName}
-          onChange={(e) => setSupplierName(e.target.value)}
-          placeholder="Назва магазину / розборки або ім'я"
-          className={field}
-        />
+      <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-5">
         <input
           required
           type="number"
@@ -102,9 +90,6 @@ export default function OfferForm({ requestId }: { requestId: string }) {
           placeholder="Ваша ціна, ₴"
           className={field}
         />
-      </div>
-
-      <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-4">
         <select
           value={condition}
           onChange={(e) => setCondition(e.target.value === "used" ? "used" : "new")}
@@ -148,17 +133,10 @@ export default function OfferForm({ requestId }: { requestId: string }) {
         className={field}
       />
 
-      <div className="grid gap-2.5 md:grid-cols-[1fr_auto]">
-        <input
-          required
-          value={contact}
-          onChange={(e) => setContact(e.target.value)}
-          placeholder="Ваш телефон або @telegram"
-          className={field}
-        />
+      <div className="flex justify-end">
         <button
           disabled={status === "sending"}
-          className="bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white text-sm font-semibold rounded-xl px-6 py-2.5 whitespace-nowrap transition"
+          className="bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white text-sm font-semibold rounded-[10px] px-6 py-2.5 whitespace-nowrap transition"
         >
           {status === "sending" ? "Додаємо…" : "Опублікувати пропозицію"}
         </button>
