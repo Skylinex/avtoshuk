@@ -202,9 +202,9 @@ export default async function Home() {
       {/* 1. Hero Section with QuickRequestForm */}
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] items-center pt-1 sm:pt-3">
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 text-xs bg-[#168FE0]/12 text-[#168FE0] border border-[#168FE0]/25 rounded-full px-3 py-1">
+          <div className="inline-flex items-center gap-2 text-xs font-medium bg-[#168FE0]/12 text-[#168FE0] border border-[#168FE0]/25 rounded-full px-3 py-1">
             <span className="w-1.5 h-1.5 rounded-full bg-[#168FE0]" />
-            Біржа заявок · Україна
+            Шукай безкоштовно. Знаходь вигідно.
           </div>
 
           <h1 className="text-[28px] sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-[1.1]">

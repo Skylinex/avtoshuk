@@ -1,21 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isDbConfigured, listRequests } from "@/lib/requests-store";
+import { getCurrentUser } from "@/lib/auth";
 import { hasActiveSubscription, isPaywallEnabled, maskContact } from "@/lib/subscription";
 import RequestBoard from "@/components/RequestBoard";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Дашборд заявок на автозапчастини — пропозиції постачальників",
+  title: "Біржа заявок на автозапчастини — пропозиції постачальників",
   description:
-    "Жива стрічка заявок водіїв України на підбір автозапчастин. Постачальники та розборки пропонують ціни прямо в коментарях.",
+    "Жива стрічка заявок водіїв України на підбір автозапчастин. Постачальники та розборки пропонують ціни прямо під заявкою — безкоштовно.",
 };
 
 export default async function Page() {
-  const isPro = !isPaywallEnabled() || (await hasActiveSubscription());
+  const paywall = isPaywallEnabled();
+  const user = await getCurrentUser();
+  const hasPro = await hasActiveSubscription();
+  const canViewAll = (!paywall && user?.role === "supplier") || Boolean(user?.isPro) || hasPro;
   const raw = await listRequests();
-  const requests = raw.map((r) => ({ ...r, contact: isPro ? r.contact : maskContact(r.contact) }));
+  const requests = raw.map((r) => {
+    const allowed = canViewAll || (Boolean(user) && user?.id === r.ownerId);
+    return { ...r, contact: allowed ? r.contact : maskContact(r.contact) };
+  });
   const hasDb = isDbConfigured();
 
   return (

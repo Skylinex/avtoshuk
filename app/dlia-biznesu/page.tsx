@@ -4,12 +4,13 @@ import { hasActiveSubscription, isPaywallEnabled } from "@/lib/subscription";
 import { listRequests } from "@/lib/requests-store";
 import LeadForm from "@/components/LeadForm";
 import SubscriptionBox from "@/components/SubscriptionBox";
+import ShareButton from "@/components/ShareButton";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Для бізнесу: отримуйте заявки на запчастини безкоштовно",
-  description: "Підключіть авторозборку, магазин запчастин або СТО до заявок від водіїв по всій Україні. На старті — повністю безкоштовно.",
+  title: "Для продавців: отримуйте заявки на запчастини безкоштовно",
+  description: "Підключіть авторозборку, магазин запчастин або СТО до заявок від водіїв по всій Україні. Весь функціонал безкоштовний.",
 };
 
 export default async function Page() {
@@ -29,27 +30,35 @@ export default async function Page() {
         </h1>
         <p className="text-[#64748B] mt-2 text-sm max-w-2xl">
           {paywall
-            ? "Усі заявки на дашборді видно безкоштовно, але телефони й Telegram водіїв відкриваються лише бізнесам із активною підпискою."
-            : "Ми нова платформа, тому зараз відкриваємо всі заявки, пропозиції в коментарях та контакти покупців безкоштовно — реєструйтеся й тестуйте без оплати."}
+            ? "Усі заявки на біржі видно безкоштовно. Авторизовані продавці можуть відповідати на запити покупців."
+            : "Шукай безкоштовно. Знаходь вигідно. Зараз весь функціонал для продавців — заявки, відповіді, контакти покупців та сповіщення — повністю безкоштовний."}
         </p>
       </div>
 
       {paywall ? (
         <SubscriptionBox active={isPro} />
       ) : (
-        <div className="bg-[#168FE0]/10 border border-[#168FE0]/40 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-[#168FE0]/10 border border-[#168FE0]/40 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="font-bold text-[#168FE0]">✓ Ранній доступ — 0 ₴ / міс</div>
+            <div className="font-bold text-[#168FE0]">✓ Повністю безкоштовно · 0 ₴ / 0% комісії</div>
             <p className="text-xs text-[#334155]">
-              Перегляд усіх заявок, необмежені коментарі з цінами та відкриті контакти водіїв.
+              Необмежені відповіді на заявки, відкриті контакти покупців після реєстрації та сповіщення про рішення.
             </p>
           </div>
-          <Link
-            href="/auth?mode=register&role=supplier"
-            className="inline-flex items-center min-h-[44px] bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold px-5 py-2.5 rounded-xl whitespace-nowrap transition"
-          >
-            Створити кабінет постачальника →
-          </Link>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              href="/auth?mode=register&role=supplier"
+              className="inline-flex items-center min-h-[44px] bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-sm font-semibold px-5 py-2.5 rounded-[10px] whitespace-nowrap transition"
+            >
+              Створити кабінет →
+            </Link>
+            <ShareButton
+              path="/dlia-biznesu"
+              label="Запросити продавця"
+              title="Автошук — безкоштовні заявки на автозапчастини"
+              text="Приєднуйся до Автошук — отримуй заявки від водіїв та відповідай безкоштовно (0% комісії):"
+            />
+          </div>
         </div>
       )}
 

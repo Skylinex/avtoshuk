@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 export default function ContactGate({
   contact,
   unlocked,
-  freeMode = false,
+  freeMode = true,
 }: {
   contact: string;
   unlocked: boolean;
@@ -51,10 +51,10 @@ export default function ContactGate({
       ? `https://t.me/${contact.trim().slice(1)}`
       : `tel:${contact.replace(/\s+/g, "")}`;
     return (
-      <div className="bg-[#168FE0]/10 border border-[#168FE0]/40 rounded-2xl p-4 space-y-2">
+      <div className="bg-[#16B887]/10 border border-[#16B887]/35 rounded-2xl p-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[#168FE0] font-medium">
-            {freeMode ? "✓ Контакт покупця (безкоштовно)" : "✓ Контакт відкрито (підписка активна)"}
+          <span className="text-xs text-[#0E8763] font-semibold">
+            ✓ Контакт покупця {freeMode ? "(безкоштовно для продавців)" : "відкрито"}
           </span>
           {!freeMode && (
             <button
@@ -78,8 +78,36 @@ export default function ContactGate({
     );
   }
 
+  // Growth / free launch mode: hide all PRO/subscription UI, require free supplier login for privacy
+  if (freeMode) {
+    return (
+      <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-medium text-[#64748B]">
+              🔒 Контакт захищено від спаму й ботів
+            </div>
+            <div className="font-mono text-base font-semibold text-[#334155] mt-0.5 select-none">
+              {contact}
+            </div>
+          </div>
+          <Link
+            href="/auth?mode=register&role=supplier"
+            className="inline-flex items-center min-h-[42px] bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-xs font-semibold px-4 py-2 rounded-[10px] whitespace-nowrap transition"
+          >
+            Відкрити безкоштовно →
+          </Link>
+        </div>
+        <p className="text-xs text-[#64748B]">
+          Авторизовані продавці бачать контакти покупців безкоштовно. Відповідати на заявку в коментарях можна одразу.
+        </p>
+      </div>
+    );
+  }
+
+  // Future paywall mode (only when PRO_GATE_ENABLED=true)
   return (
-    <div className="bg-white border rounded-2xl p-4 space-y-3">
+    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-xs text-[#64748B]">🔒 Контакт покупця приховано</div>
@@ -89,15 +117,11 @@ export default function ContactGate({
         </div>
         <Link
           href="/dlia-biznesu"
-          className="bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition"
+          className="bg-[#168FE0] hover:bg-[#0f7cc7] text-white text-xs font-semibold px-4 py-2 rounded-[10px] whitespace-nowrap transition"
         >
-          Відкрити з підпискою
+          Відкрити доступ
         </Link>
       </div>
-
-      <p className="text-xs text-[#64748B]">
-        Пропонувати ціну в коментарях можна безкоштовно, але прямий контакт покупця доступний лише бізнесам із активною підпискою.
-      </p>
 
       {!showCode ? (
         <button
@@ -105,7 +129,7 @@ export default function ContactGate({
           onClick={() => setShowCode(true)}
           className="text-xs text-[#168FE0] underline hover:opacity-80"
         >
-          Вже купили підписку? Ввести код доступу
+          Ввести код доступу
         </button>
       ) : (
         <form onSubmit={activate} className="space-y-2 pt-1">
@@ -115,11 +139,11 @@ export default function ContactGate({
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Код доступу бізнесу"
-              className="flex-1 bg-[#F5F7FA] border rounded-xl px-3 py-2 text-sm outline-none focus:border-[#168FE0]/70"
+              className="flex-1 bg-[#F5F7FA] border border-[#E2E8F0] rounded-[10px] px-3 py-2 text-sm outline-none focus:border-[#168FE0]"
             />
             <button
               disabled={loading}
-              className="bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap transition"
+              className="bg-[#168FE0] hover:bg-[#0f7cc7] disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 rounded-[10px] whitespace-nowrap transition"
             >
               {loading ? "Перевіряємо…" : "Активувати"}
             </button>

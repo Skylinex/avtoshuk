@@ -10,6 +10,7 @@ import OfferDecisionButtons from "@/components/OfferDecisionButtons";
 import ContactGate from "@/components/ContactGate";
 import ReportButton from "@/components/ReportButton";
 import RequestViewTracker from "@/components/RequestViewTracker";
+import ShareButton from "@/components/ShareButton";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +86,14 @@ export default async function Page({ params }: P) {
               </span>
             )}
           </div>
-          <ReportButton targetType="request" targetId={r.id} />
+          <div className="flex flex-wrap items-center gap-2">
+            <ShareButton
+              path={`/zayavky/${r.id}`}
+              title={`${r.part} — ${r.car}`}
+              text={`Потрібна запчастина на Автошук: ${r.part} (${r.car}, ${r.city}). Можна запропонувати ціну безкоштовно:`}
+            />
+            <ReportButton targetType="request" targetId={r.id} />
+          </div>
         </div>
 
         <div>

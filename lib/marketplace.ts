@@ -24,6 +24,8 @@ export type NotificationItem = {
 };
 
 export type MarketplaceAnalytics = {
+  registeredBuyers: number;
+  registeredSuppliers: number;
   realRequestsTotal: number;
   realRequestsOpen: number;
   realRequestsClosed: number;
@@ -31,6 +33,7 @@ export type MarketplaceAnalytics = {
   realRequestsAccepted: number;
   realOffersTotal: number;
   activeSuppliers: number;
+  avgFirstResponseMinutes: number | null;
   conversionRatePct: number;
   demoRequestsExcluded: number;
 };
@@ -357,6 +360,8 @@ export async function withdrawOfferTx(
 export async function getMarketplaceAnalytics(): Promise<MarketplaceAnalytics> {
   if (!isDbConfigured()) {
     return {
+      registeredBuyers: 0,
+      registeredSuppliers: 0,
       realRequestsTotal: 0,
       realRequestsOpen: 0,
       realRequestsClosed: 0,
@@ -364,35 +369,57 @@ export async function getMarketplaceAnalytics(): Promise<MarketplaceAnalytics> {
       realRequestsAccepted: 0,
       realOffersTotal: 0,
       activeSuppliers: 0,
+      avgFirstResponseMinutes: null,
       conversionRatePct: 0,
       demoRequestsExcluded: 0,
     };
   }
   await ensureDbSchema();
   const p = getPool();
-  const reqStats = await p.query(`
-    SELECT
-      COUNT(*) FILTER (WHERE is_demo = FALSE)::int AS real_total,
-      COUNT(*) FILTER (WHERE is_demo = FALSE AND status = 'open')::int AS real_open,
-      COUNT(*) FILTER (WHERE is_demo = FALSE AND status = 'closed')::int AS real_closed,
-      COUNT(*) FILTER (WHERE is_demo = FALSE AND accepted_offer_id IS NOT NULL)::int AS real_accepted,
-      COUNT(*) FILTER (WHERE is_demo = TRUE)::int AS demo_total
-    FROM part_requests
-  `);
-  const offStats = await p.query(`
-    SELECT
-      COUNT(o.id)::int AS real_offers,
-      COUNT(DISTINCT o.request_id)::int AS reqs_with_offers,
-      COUNT(DISTINCT o.supplier_id) FILTER (WHERE o.supplier_id IS NOT NULL)::int AS active_suppliers
-    FROM part_offers o
-    JOIN part_requests r ON r.id = o.request_id
-    WHERE r.is_demo = FALSE AND o.status <> 'withdrawn'
-  `);
+  const [userStats, reqStats, offStats, respStats] = await Promise.all([
+    p.query(`
+      SELECT
+        COUNT(*) FILTER (WHERE role = 'buyer')::int AS buyers,
+        COUNT(*) FILTER (WHERE role = 'supplier')::int AS suppliers
+      FROM users
+    `),
+    p.query(`
+      SELECT
+        COUNT(*) FILTER (WHERE is_demo = FALSE)::int AS real_total,
+        COUNT(*) FILTER (WHERE is_demo = FALSE AND status = 'open')::int AS real_open,
+        COUNT(*) FILTER (WHERE is_demo = FALSE AND status = 'closed')::int AS real_closed,
+        COUNT(*) FILTER (WHERE is_demo = FALSE AND accepted_offer_id IS NOT NULL)::int AS real_accepted,
+        COUNT(*) FILTER (WHERE is_demo = TRUE)::int AS demo_total
+      FROM part_requests
+    `),
+    p.query(`
+      SELECT
+        COUNT(o.id)::int AS real_offers,
+        COUNT(DISTINCT o.request_id)::int AS reqs_with_offers,
+        COUNT(DISTINCT o.supplier_id) FILTER (WHERE o.supplier_id IS NOT NULL)::int AS active_suppliers
+      FROM part_offers o
+      JOIN part_requests r ON r.id = o.request_id
+      WHERE r.is_demo = FALSE AND o.status <> 'withdrawn'
+    `),
+    p.query(`
+      SELECT AVG(first_diff_min) AS avg_min FROM (
+        SELECT EXTRACT(EPOCH FROM (MIN(o.created_at) - r.created_at)) / 60.0 AS first_diff_min
+        FROM part_requests r
+        JOIN part_offers o ON o.request_id = r.id
+        WHERE r.is_demo = FALSE AND o.status <> 'withdrawn'
+        GROUP BY r.id, r.created_at
+      ) t WHERE first_diff_min >= 0
+    `),
+  ]);
+  const us = userStats.rows[0] ?? {};
   const rs = reqStats.rows[0] ?? {};
   const os = offStats.rows[0] ?? {};
+  const avgRaw = respStats.rows[0]?.avg_min;
   const realTotal = Number(rs.real_total ?? 0);
   const reqsWithOffers = Number(os.reqs_with_offers ?? 0);
   return {
+    registeredBuyers: Number(us.buyers ?? 0),
+    registeredSuppliers: Number(us.suppliers ?? 0),
     realRequestsTotal: realTotal,
     realRequestsOpen: Number(rs.real_open ?? 0),
     realRequestsClosed: Number(rs.real_closed ?? 0),
@@ -400,6 +427,10 @@ export async function getMarketplaceAnalytics(): Promise<MarketplaceAnalytics> {
     realRequestsAccepted: Number(rs.real_accepted ?? 0),
     realOffersTotal: Number(os.real_offers ?? 0),
     activeSuppliers: Number(os.active_suppliers ?? 0),
+    avgFirstResponseMinutes:
+      avgRaw !== null && avgRaw !== undefined && Number.isFinite(Number(avgRaw))
+        ? Math.round(Number(avgRaw))
+        : null,
     conversionRatePct: realTotal > 0 ? Math.round((reqsWithOffers / realTotal) * 100) : 0,
     demoRequestsExcluded: Number(rs.demo_total ?? 0),
   };
