@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: `Запчастини, СТО та авторозборки ${c.in}`,
     description: `Заявки на підбір запчастин, авторозборки та СТО ${c.in}. Отримуйте ціни напряму від продавців без комісії.`,
+    alternates: { canonical: `/sto/${c.slug}` },
   };
 }
 

@@ -9,7 +9,11 @@ export const generateStaticParams = () => brands.map((b) => ({ brand: b.slug }))
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const b = brandBySlug((await params).brand);
   if (!b) return {};
-  return { title: `Запчастини ${b.name} — моделі, розборки, СТО`, description: `Автозапчастини ${b.name}: оберіть модель, знайдіть розборки та СТО в Україні.` };
+  return {
+    title: `Запчастини ${b.name} — моделі, розборки, СТО`,
+    description: `Автозапчастини ${b.name}: оберіть модель, знайдіть розборки та СТО в Україні.`,
+    alternates: { canonical: `/zapchastyny/${b.slug}` },
+  };
 }
 
 export default async function Page({ params }: P) {

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Біржа заявок на автозапчастини — пропозиції постачальників",
   description:
     "Жива стрічка заявок водіїв України на підбір автозапчастин. Постачальники та розборки пропонують ціни прямо під заявкою — безкоштовно.",
+  alternates: { canonical: "/zayavky" },
 };
 
 export default async function Page() {

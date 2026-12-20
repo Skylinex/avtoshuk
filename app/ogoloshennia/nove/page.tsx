@@ -3,7 +3,10 @@ import { redirect } from "next/navigation";
 import { brands, cities } from "@/lib/data";
 import { addListing } from "@/lib/listings";
 
-export const metadata: Metadata = { title: "Подати оголошення безкоштовно" };
+export const metadata: Metadata = {
+  title: "Подати оголошення безкоштовно",
+  robots: { index: false, follow: false },
+};
 
 async function create(fd: FormData) {
   "use server";

@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Вхід і реєстрація — кабінет Автошук",
   description: "Увійдіть або створіть кабінет клієнта чи постачальника автозапчастин на Автошук.",
+  robots: { index: false, follow: false },
 };
 
 export default async function Page({

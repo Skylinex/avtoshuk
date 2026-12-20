@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Розшифровка кодів помилок OBD-II українською",
   description:
     "Довідник найпопулярніших кодів помилок Check Engine (P0420, P0300, P0171, P0128, P0299…): чи можна їхати, причини, які запчастини міняти та ціна ремонту.",
+  alternates: { canonical: "/pomylky" },
 };
 
 export default function Page() {
