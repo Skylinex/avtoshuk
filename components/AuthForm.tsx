@@ -74,8 +74,8 @@ export default function AuthForm({ initialMode = "login", initialRole = "buyer" 
                 onClick={() => setRole("buyer")}
                 className={`p-3 rounded-2xl border text-left transition ${
                   role === "buyer"
-                    ? "border-[#168FE0] bg-[#168FE0]/10 text-white"
-                    : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#101C2C]"
+                    ? "border-[#168FE0] bg-[#168FE0]/10 text-[#101C2C]"
+                    : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#101C2C] hover:border-[#CBD5E1]"
                 }`}
               >
                 <div className="font-semibold">🚗 Я клієнт</div>
@@ -86,8 +86,8 @@ export default function AuthForm({ initialMode = "login", initialRole = "buyer" 
                 onClick={() => setRole("supplier")}
                 className={`p-3 rounded-2xl border text-left transition ${
                   role === "supplier"
-                    ? "border-[#168FE0] bg-[#168FE0]/10 text-white"
-                    : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#101C2C]"
+                    ? "border-[#168FE0] bg-[#168FE0]/10 text-[#101C2C]"
+                    : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#101C2C] hover:border-[#CBD5E1]"
                 }`}
               >
                 <div className="font-semibold">🏢 Я постачальник</div>
@@ -102,7 +102,7 @@ export default function AuthForm({ initialMode = "login", initialRole = "buyer" 
               placeholder={role === "supplier" ? "Назва магазину або розборки" : "Ваше ім'я"}
               className={field}
             />
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-[1.35fr_1fr]">
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}

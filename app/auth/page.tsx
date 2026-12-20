@@ -24,7 +24,7 @@ export default async function Page({
   const initialRole = sp.role === "supplier" ? "supplier" : "buyer";
 
   return (
-    <div className="max-w-md mx-auto space-y-5 py-6">
+    <div className="max-w-lg mx-auto space-y-5 py-6">
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold">Кабінет Автошук</h1>
         <p className="text-sm text-[#64748B]">
