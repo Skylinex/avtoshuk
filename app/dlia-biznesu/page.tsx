@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Для продавців: отримуйте заявки на запчастини безкоштовно",
   description: "Підключіть авторозборку, магазин запчастин або СТО до заявок від водіїв по всій Україні. Весь функціонал безкоштовний.",
+  alternates: { canonical: "/dlia-biznesu" },
 };
 
 export default async function Page() {

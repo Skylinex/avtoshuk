@@ -30,6 +30,10 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: `${r.part} — ${r.car} (${r.city})`,
     description: `Заявка на підбір запчастини: ${r.part} для ${r.car}. Пропозицій від продавців: ${r.offers.length}.`,
+    alternates: { canonical: `/zayavky/${r.id}` },
+    ...(r.isDemo || r.status === "closed"
+      ? { robots: { index: false, follow: true } }
+      : {}),
   };
 }
 

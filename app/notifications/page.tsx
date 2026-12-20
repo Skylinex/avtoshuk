@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Центр сповіщень — Автошук",
   description: "Ваші сповіщення про нові пропозиції та рішення щодо заявок.",
+  robots: { index: false, follow: false },
 };
 
 export default async function Page() {

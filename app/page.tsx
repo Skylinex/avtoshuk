@@ -1,11 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { brands, cities } from "@/lib/data";
+import { SITE, brands, cities } from "@/lib/data";
 import { obdCodes } from "@/lib/obd";
 import { listRequests } from "@/lib/requests-store";
+import { safeJsonLd } from "@/lib/security";
 import HeroSearchCard from "@/components/HeroSearchCard";
 import TrackedLink from "@/components/TrackedLink";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Автошук — шукай автозапчастини безкоштовно, порівнюй пропозиції",
+  description:
+    "Одна заявка — пропозиції від магазинів та авторозборок України. Шукай безкоштовно. Знаходь вигідно. VIN-декодер, OBD-II та калькулятор ТО.",
+  alternates: { canonical: "/" },
+};
 
 const panel = "bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5";
 
@@ -197,8 +206,25 @@ export default async function Home() {
   const realOffers = realRequests.reduce((s, r) => s + r.offers.length, 0);
   const latestRequests = allRequests.slice(0, 6);
 
+  const orgLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/icon.png`,
+  };
+  const webSiteLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE.name,
+    url: SITE.url,
+    inLanguage: "uk",
+  };
+
   return (
     <div className="space-y-8 sm:space-y-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(orgLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(webSiteLd) }} />
       {/* 1. Hero Section with QuickRequestForm */}
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] items-center pt-1 sm:pt-3">
         <div className="space-y-4">
