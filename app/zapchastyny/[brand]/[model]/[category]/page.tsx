@@ -27,6 +27,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: `${r.c.name} ${r.b.name} ${r.m.name} — ціна в Україні та підбір за VIN`,
     description: `${r.c.name} на ${r.b.name} ${r.m.name} (${r.m.years}): орієнтовна ціна ${r.c.priceRange}, найкращі бренди (${r.c.topBrands.slice(0, 3).join(", ")}), швидка заявка продавцям.`,
+    robots: { index: false, follow: true },
+    alternates: { canonical: `/zapchastyny/${r.b.slug}/${r.m.slug}` },
   };
 }
 

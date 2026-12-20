@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: `Запчастини ${r.b.name} ${r.m.name} (${r.m.years}) — підбір і ціни`,
     description: `Автозапчастини для ${r.b.name} ${r.m.name}: гальма, підвіска, фільтри, ГРМ, акумулятори, свічки. Залиште заявку й отримайте ціни від продавців.`,
+    alternates: { canonical: `/zapchastyny/${r.b.slug}/${r.m.slug}` },
   };
 }
 
